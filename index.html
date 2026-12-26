@@ -84,6 +84,9 @@ body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;posit
 #legal p{font-size:14px;color:var(--mute)}#world a.b{display:block;width:max-content;max-width:100%;margin-top:8px;border-color:var(--gold)}
 .song span{flex:1;min-width:0;overflow-wrap:anywhere}.song input{width:64px;padding:6px}.song button{padding:6px 10px}
 @media(max-width:600px){main{padding:0 8px 32px}#radio{padding:16px 10px}#player,#radio:not(.yt) #player{aspect-ratio:4/3;min-height:200px}.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctl button{min-height:52px;padding:10px 6px}#play{grid-column:1/-1;order:-1}}
+#prev::before,#next::after,#play::before{content:"";display:inline-block;width:.8em;height:.8em;background:currentColor;vertical-align:-.03em}
+#prev::before{width:1em;margin-right:.55em;clip-path:polygon(0 0,16% 0,16% 50%,58% 0,58% 50%,100% 0,100% 100%,58% 50%,58% 100%,16% 50%,16% 100%,0 100%)}#next::after{width:1em;margin-left:.55em;clip-path:polygon(0 0,16% 0,16% 50%,58% 0,58% 50%,100% 0,100% 100%,58% 50%,58% 100%,16% 50%,16% 100%,0 100%);transform:scaleX(-1)}
+#play::before{margin-right:.55em}#play[data-t=start_r]::before{clip-path:polygon(8% 0,100% 50%,8% 100%)}
 </style>
 </head>
 <body data-tab="home">
@@ -99,7 +102,7 @@ body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;posit
 <section id="radio"><h2 data-t="radio">Radyo ve videolar</h2>
 <div id="player"><div id="yt"></div></div>
 <p id="now" aria-live="polite"></p>
-<div class="row ctl"><button type="button" id="prev" data-t="prev">⏮ Önceki</button><button type="button" id="play" class="p" data-t="start_r">▶ Radyoyu başlat</button><button type="button" id="next" data-t="next">Sonraki ⏭</button></div>
+<div class="row ctl"><button type="button" id="prev" data-t="prev">Önceki</button><button type="button" id="play" class="p" data-t="start_r">Radyoyu başlat</button><button type="button" id="next" data-t="next">Sonraki</button></div>
 <p class="hint" id="hint"></p>
 <h2 data-t="vids">Videoları</h2><div class="tracks" id="tracks"></div>
 <audio id="au" preload="auto"></audio>
@@ -203,9 +206,9 @@ legal2:["Videolar ve şarkılar YouTube, Spotify, Deezer, Apple Music gibi platf
 legal3:["Gizlilik: Formu gönderdiğinizde adınız, telefonunuz, tarih, şehir ve notunuz rezervasyon takibi için saklanır. Silinmesini isteyebilirsiniz.","Nepenî: Gava hûn formê dişînin, nav, telefon, dîrok, bajar û nota we ji bo şopandina rezervasyonê têne parastin. Hûn dikarin jêbirina wan bixwazin.","Privacy: when you send the form, your name, phone, date, city and note are stored to manage the booking. You can ask for deletion."],
 copy:["© 2026 Hozan Remzi. Tüm hakları saklıdır.","© 2026 Hozan Remzi. Hemû maf parastî ne.","© 2026 Hozan Remzi. All rights reserved."],
 radio:["Radyo ve videolar","Radyo û vîdyo","Radio & videos"],
-start_r:["▶ Radyoyu başlat","▶ Radyoyê veke","▶ Start radio"],
-stop_r:["■ Durdur","■ Rawestîne","■ Stop"],
-prev:["⏮ Önceki","⏮ Berê","⏮ Previous"],next:["Sonraki ⏭","Paşê ⏭","Next ⏭"],
+start_r:["Radyoyu başlat","Radyoyê veke","Start radio"],
+stop_r:["Durdur","Rawestîne","Stop"],
+prev:["Önceki","Berê","Previous"],next:["Sonraki","Paşê","Next"],
 media:["Şarkılar ve videolar","Stran û vîdyo","Songs and videos"],
 ytadd:["YouTube linkleri (her satıra bir tane)","Lînkên YouTube (her rêzê yek)","YouTube links (one per line)"],
 addv:["Videoları ekle","Vîdyoyan zêde bike","Add videos"],
