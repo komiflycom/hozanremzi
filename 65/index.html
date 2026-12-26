@@ -7,17 +7,17 @@ input,textarea,button,.b{font:inherit;color:inherit;border:1px solid #ffffff2a;b
 iframe,audio,.c img{display:block;width:100%;border:0;border-radius:8px;margin-top:8px}.c .thumb{display:block;position:relative;width:100%;padding:0;border:0;margin:8px 0 0}.thumb img{aspect-ratio:16/9;object-fit:cover;margin:0!important}.thumb span{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:#c4122fe6;color:#fff;display:grid;place-items:center}
 </style></head><body><main>
 <h1>Hozan Remzi Panel</h1>
-<form id="login"><label>E-posta<input id="mail" type="email" autocomplete="username" required></label><label>Şifre<input id="pw" type="password" autocomplete="current-password" required></label><button class="p">Giriş yap</button></form>
+<form id="login"><label>E-posta<input id="mail" type="email" autocomplete="username" required></label><label>Şifre<input id="pw" type="password" autocomplete="current-password" required></label><label><input id="rem" type="checkbox" style="width:auto" checked> Beni hatırla (bu cihazda açık kalsın)</label><button class="p">Giriş yap</button></form>
 <div id="app" hidden>
 <nav><button data-v="req">Talepler</button><button data-v="job">Düğünler</button><button data-v="mus">Müzik</button><button data-v="set">Ayarlar</button></nav>
 <section id="req"><div id="reqs"></div></section>
 <section id="job" hidden>
-<form id="jf" class="c"><h2 id="jh">Yeni düğün</h2><div class="g"><label>Tarih<input type="date" name="s" required></label><label>Bitiş (isteğe bağlı)<input type="date" name="e"></label></div><label>Düğün sahibi / yer<input name="n"></label><label>Telefon<input name="tel" type="tel"></label><div class="g"><label>Ücret ₺<input type="number" name="fee" min="0" required></label><label>Kapora ₺<input type="number" name="dep" min="0" value="0" required></label></div><button class="p">Kaydet</button> <button type="reset">Temizle</button></form>
-<p id="sum"></p><div id="jobs"></div></section>
+<form id="jf" class="c"><h2 id="jh">Yeni düğün</h2><div class="g"><label>Tarih<input type="date" name="s" required></label><label>Bitiş (isteğe bağlı)<input type="date" name="e"></label></div><label>Düğün sahibi / yer<input name="n"></label><label>Telefon<input name="tel" type="tel"></label><div class="g"><label>Ücret ₺<input type="number" name="fee" min="0" required></label><label>Kapora ₺<input type="number" name="dep" min="0" value="0" required></label></div><div class="g"><label>Kaç gün önce hatırlat<input type="number" name="rd" min="0" max="365" value="1" required></label><label>Hatırlatma saati<input type="time" name="rt" value="10:00" required></label></div><button class="p">Kaydet</button> <button type="reset">Temizle</button></form>
+<p id="sum"></p><button type="button" id="bulk" class="p">🔔 Toplu hatırlatmaya ekle</button><br><small>İşaretli düğünlerin hepsi tek takvim dosyasına konur.</small><div id="jobs"></div></section>
 <section id="mus" hidden><form id="mf" class="c"><h2>Yeni link</h2><label>YouTube, Spotify, Deezer, Apple Music, SoundCloud linki<input name="u" type="url" required></label><label>Başlık<input name="t"></label><button class="p">Ekle</button><label>MP3 yükle<input type="file" id="mp3" accept="audio/*" multiple></label></form><div id="trs"></div></section>
 <section id="set" hidden><form id="sf"><div id="sfields"></div><button class="p">Ayarları kaydet</button></form>
 <h2>Google için kalıcı kayıt</h2><small>Ayarları kaydettikten sonra indirin ve GitHub'daki ana index.html yerine yükleyin. Search Console doğrulaması için bu gerekli.</small><br><button id="dl">index.html indir</button>
 <h2>Şifre değiştir</h2><input id="np" type="password" minlength="8" autocomplete="new-password" placeholder="En az 8 karakter"> <button id="npb">Değiştir</button>
 <p><button id="out">Çıkış yap</button></p></section>
 </div><div id="msg" role="status"></div></main>
-<script src="../config.js"></script><script src="app.js?v=2"></script></body></html>
+<script src="../config.js"></script><script src="app.js?v=4"></script></body></html>

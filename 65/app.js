@@ -1,9 +1,15 @@
 const C=window.SUPABASE,$=i=>document.getElementById(i);let S=null,jobs=[],reqs=[],trs=[],site={},editing=null,fromReq=null;
 const say=m=>{$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3500)};
-const auth=async(g,b)=>{const r=await fetch(C.url+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Error('E-posta veya şifre yanlış.');return r.json()};
+const auth=async(g,b)=>{const r=await fetch(C.url+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Object.assign(Error('E-posta veya şifre yanlış.'),{status:r.status});return r.json()};
+// "Beni hatırla": şifre değil, yalnızca Supabase yenileme anahtarı saklanır
+const RK='hr_admin_rt';
+const saved=()=>{try{return localStorage.getItem(RK)}catch(e){return null}};
+const keep=t=>{try{t?localStorage.setItem(RK,t):localStorage.removeItem(RK)}catch(e){}};
+let renewing=null;
+const renew=()=>renewing||(renewing=auth('refresh_token',{refresh_token:saved()||S.refresh_token}).then(x=>{S=x;if(saved())keep(x.refresh_token)}).finally(()=>renewing=null));
 async function call(path,method='GET',body,h={},again=true){const file=body instanceof Blob;
 const r=await fetch(C.url+path,{method,cache:'no-store',headers:{apikey:C.key,Authorization:'Bearer '+S.access_token,...(file?{}:{'Content-Type':'application/json'}),Prefer:'return=representation',...h},body:file?body:body&&JSON.stringify(body)});
-if(r.status===401&&again){S=await auth('refresh_token',{refresh_token:S.refresh_token});return call(path,method,body,h,false)}
+if(r.status===401&&again){await renew();return call(path,method,body,h,false)}
 if(!r.ok)throw Error('İşlem yapılamadı ('+r.status+'). SQL dosyaları çalıştırıldı mı?');const x=await r.text();return x?JSON.parse(x):[]}
 const db=(p,m,b,h)=>call('/rest/v1/'+p,m,b,h);
 const need=x=>{if(!x.length)throw Error('Yetki yok: hesabınız admins listesinde değil.')};
@@ -15,21 +21,36 @@ function card(box,text,...kids){const c=el('div','',{className:'c'}),d=el('div',
 const day=s=>s?s.split('-').reverse().join('.'):'',tl=n=>Number(n).toLocaleString('tr-TR')+' ₺',today=()=>new Date().toLocaleDateString('sv-SE');
 const ymd=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10).replace(/-/g,'')};
 const info=j=>[day(j.s),j.n,j.tel,'Kalan: '+tl(j.fee-j.dep)].filter(Boolean).join('\n');
-function iphone(j){const q=v=>v.replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),d=ymd(j.s,-1);
-const x=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HozanRemzi//TR','BEGIN:VEVENT','UID:'+j.id+'@hozanremzi.com','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T100000','DTEND:'+d+'T110000','SUMMARY:'+q('Yarın düğün var: '+(j.n||day(j.s))),'DESCRIPTION:'+q(info(j)),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Yarın düğün var','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-save(new Blob([x],{type:'text/calendar'}),'dugun-'+j.s+'.ics')}
+// Hatırlatma ayarları (gün, saat, toplu listede mi) bu cihazda saklanır
+const MK='hr_rem';let rem={};try{rem=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
+const opt=j=>({d:1,t:'10:00',off:false,...rem[j.id]});
+const setOpt=(id,v)=>{rem[id]={...rem[id],...v};try{localStorage.setItem(MK,JSON.stringify(rem))}catch(e){}};
+const when=j=>{const o=opt(j);return{date:ymd(j.s,-o.d),time:o.t.replace(':','')+'00',o}};
+const future=j=>{const o=opt(j),x=new Date(j.s+'T'+o.t);x.setDate(x.getDate()-o.d);return x>new Date()};
+const title=j=>(+opt(j).d?opt(j).d+' gün sonra düğün var: ':'Bugün düğün var: ')+(j.n||day(j.s));
+function vevent(j){const q=v=>v.replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),w=when(j),at=w.date+'T'+w.time;
+return['BEGIN:VEVENT','UID:'+j.id+'@hozanremzi.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'SEQUENCE:'+Math.floor(Date.now()/1000),'DTSTART:'+at,'DURATION:PT1H','SUMMARY:'+q(title(j)),'DESCRIPTION:'+q(info(j)),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(title(j)),'TRIGGER:PT0M','END:VALARM','END:VEVENT']}
+function ics(list,name){const x=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HozanRemzi//TR',...list.flatMap(vevent),'END:VCALENDAR'].join('\r\n');
+save(new Blob([x],{type:'text/calendar'}),name)}
+const late='Hatırlatma zamanı geçmiş. Düzenle ile gün sayısını küçültün.';
+function iphone(j){if(!future(j))return say(late);ics([j],'dugun-'+j.s+'.ics')}
 function save(blob,name){const a=el('a','',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove()}
-function android(j){const d=ymd(j.s,-1);window.open('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Yarın düğün var: '+(j.n||day(j.s)),dates:d+'T100000/'+d+'T110000',ctz:'Europe/Istanbul',details:info(j)}),'_blank','noopener')}
-function fill(j){const f=$('jf');f.reset();for(const k of['s','e','n','tel','fee','dep'])if(j[k]!=null)f[k].value=j[k]}
+function android(j){if(!future(j))return say(late);const w=when(j),at=w.date+'T'+w.time,end=new Date(Date.UTC(+w.date.slice(0,4),w.date.slice(4,6)-1,+w.date.slice(6),+w.time.slice(0,2)+1,+w.time.slice(2,4))).toISOString().replace(/[-:]|\.\d+Z/g,'');
+window.open('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:title(j),dates:at+'/'+end,ctz:'Europe/Istanbul',details:info(j)}),'_blank','noopener')}
+function fill(j){const f=$('jf');f.reset();for(const k of['s','e','n','tel','fee','dep'])if(j[k]!=null)f[k].value=j[k];if(j.id){f.rd.value=opt(j).d;f.rt.value=opt(j).t}}
 $('jf').onreset=()=>{editing=fromReq=null;$('jh').textContent='Yeni düğün'};
 $('jf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,j={s:f.s.value,e:f.e.value||f.s.value,n:f.n.value,tel:f.tel.value,fee:+f.fee.value,dep:+f.dep.value};
 if(j.e<j.s||j.dep>j.fee)return say('Tarihi veya kaporayı kontrol edin.');
 if(jobs.some(k=>k.id!==editing&&k.s<=j.e&&k.e>=j.s))return say('Bu tarihte zaten düğün var.');
-run(async()=>{need(editing?await db('jobs?id=eq.'+editing,'PATCH',j):await db('jobs','POST',{id:'j'+Date.now(),...j}));
+const o={d:+f.rd.value,t:f.rt.value},id=editing||'j'+Date.now();
+run(async()=>{need(editing?await db('jobs?id=eq.'+editing,'PATCH',j):await db('jobs','POST',{id,...j}));setOpt(id,o);
 if(fromReq)need(await db('requests?id=eq.'+fromReq,'PATCH',{status:'tutuldu'}));f.reset()})};
 function view(v){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 const move=(k,d)=>run(async()=>{const l=[...trs];if(!l[k+d])return;[l[k],l[k+d]]=[l[k+d],l[k]];for(const[i,x]of l.entries())if(x.pos!==i+1)need(await db('tracks?id=eq.'+x.id,'PATCH',{pos:i+1}))});
+function pick(j){const l=el('label'),c=el('input','',{type:'checkbox',checked:!opt(j).off});c.style.width='auto';c.onchange=()=>setOpt(j.id,{off:!c.checked});l.append(c,' Toplu hatırlatmaya dahil');return l}
+$('bulk').onclick=()=>{const all=jobs.filter(j=>j.e>=today()&&!opt(j).off),list=all.filter(future),n=all.length-list.length;
+if(!list.length)return say(n?late:'Eklenecek düğün yok.');ics(list,'dugun-hatirlatmalari.ics');say(list.length+' düğün takvim dosyasına eklendi'+(n?', '+n+' tanesinin zamanı geçmiş.':'.'))};
 function draw(){$('reqs').textContent=reqs.length?'':'Henüz talep yok.';
 reqs.forEach(r=>{const booked=r.status==='tutuldu',c=el('input','',{type:'checkbox',checked:booked,disabled:booked});c.style.width='auto';
 c.onchange=()=>{fill({s:r.d,n:r.name+' / '+r.city,tel:r.tel});fromReq=r.id;$('jh').textContent='Talebi düğüne çevir: ücreti yazıp kaydedin';view('job');c.checked=false;scrollTo(0,0)};
@@ -37,7 +58,7 @@ const l=el('label');l.append(c,' Düğün tutuldu');
 card('reqs',[day(r.d)+' · '+r.city,r.name+' · '+r.tel,r.note].filter(Boolean).join('\n'),l,el('a','WhatsApp',{className:'b',target:'_blank',rel:'noopener',href:'https://wa.me/'+r.tel.replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'90')}),del(async()=>need(await db('requests?id=eq.'+r.id,'DELETE'))))});
 $('jobs').textContent='';let rest=0;
 jobs.forEach(j=>{const active=j.e>=today();if(active)rest+=j.fee-j.dep;
-card('jobs',(active?'🟢 Aktif':'✔ Geçti')+'\n'+info(j)+'\nÜcret: '+tl(j.fee)+' · Kapora: '+tl(j.dep),btn('🍏 iPhone hatırlat',()=>iphone(j)),btn('🤖 Android hatırlat',()=>android(j)),btn('Düzenle',()=>{fill(j);editing=j.id;$('jh').textContent='Düğünü düzenle';scrollTo(0,0)}),del(async()=>need(await db('jobs?id=eq.'+j.id,'DELETE'))))});
+card('jobs',(active?'🟢 Aktif':'✔ Geçti')+'\n'+info(j)+'\nÜcret: '+tl(j.fee)+' · Kapora: '+tl(j.dep)+(active?'\n🔔 '+opt(j).d+' gün önce, saat '+opt(j).t:''),...(active?[pick(j),btn('🍏 iPhone hatırlat',()=>iphone(j)),btn('🤖 Android hatırlat',()=>android(j))]:[]),btn('Düzenle',()=>{fill(j);editing=j.id;$('jh').textContent='Düğünü düzenle';scrollTo(0,0)}),del(async()=>need(await db('jobs?id=eq.'+j.id,'DELETE'))))});
 $('sum').textContent='Aktif düğünlerden alınacak: '+tl(rest);
 $('trs').textContent='';trs.forEach((x,k)=>{const href=x.kind==='yt'?'https://www.youtube.com/watch?v='+x.src:x.src;
 card('trs',(k+1)+'. '+x.title,el('a','Aç',{className:'b',href,target:'_blank',rel:'noopener'}),btn('↑',()=>move(k,-1)),btn('↓',()=>move(k,1)),
@@ -63,9 +84,11 @@ const meta=(a,n,v)=>{if(!v)return;let m=d.querySelector(`meta[${a}="${n}"]`);if(
 if(site.title)d.title=site.title;meta('property','og:title',site.title);meta('name','description',site.desc);meta('property','og:description',site.desc);meta('name','keywords',site.keys);meta('name','google-site-verification',site.gverify);
 save(new Blob(['<!doctype html>\n'+d.documentElement.outerHTML],{type:'text/html'}),'index.html')};
 $('npb').onclick=async()=>{if($('np').value.length<8)return say('En az 8 karakter.');try{await call('/auth/v1/user','PUT',{password:$('np').value});$('np').value='';say('Şifre değişti')}catch(e){say(e.message)}};
+async function enter(){
+site=((await db('site?select=data&id=eq.1'))[0]||{}).data||{};for(const k in F)$('s_'+k).value=site[k]||'';await load();$('pw').value='';$('login').hidden=true;$('app').hidden=false;view('req')}
 $('login').onsubmit=async ev=>{ev.preventDefault();try{S=await auth('password',{email:$('mail').value.trim(),password:$('pw').value});
-site=((await db('site?select=data&id=eq.1'))[0]||{}).data||{};for(const k in F)$('s_'+k).value=site[k]||'';await load();$('pw').value='';$('login').hidden=true;$('app').hidden=false;view('req')}catch(e){say(e.message)}};
-$('out').onclick=()=>location.reload();
+keep($('rem').checked?S.refresh_token:null);await enter()}catch(e){say(e.message)}};
+$('out').onclick=async()=>{keep(null);try{await fetch(C.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+S.access_token}})}catch(e){}location.reload()};
 function preview(x){
 if(x.kind==='mp3')return el('audio','',{controls:true,preload:'none',src:x.src});
 const frame=(src,h)=>{const f=el('iframe','',{src,loading:'lazy',allow:'autoplay; encrypted-media; fullscreen'});f.style.height=h;return f};
@@ -77,3 +100,6 @@ if(h==='music.apple.com')return frame('https://embed.music.apple.com'+p+u.search
 if(h==='soundcloud.com')return frame('https://w.soundcloud.com/player/?url='+encodeURIComponent(x.src),'300px');
 return el('small',x.src)}
 const drawBase=draw;draw=function(){drawBase();trs.forEach((x,k)=>{const c=$('trs').children[k];c.insertBefore(preview(x),c.children[1])})};
+// Sayfa açılınca kayıtlı oturum varsa şifre sormadan gir
+if(saved()){$('login').hidden=true;say('Giriş yapılıyor…');
+renew().then(enter).then(()=>say('')).catch(e=>{const bad=[400,401,403].includes(e.status);if(bad)keep(null);$('login').hidden=false;say(bad?'Oturum süresi dolmuş, tekrar giriş yapın.':'Bağlanılamadı, sayfayı yenileyin.')})}
