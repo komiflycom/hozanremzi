@@ -41,7 +41,7 @@ window.open('https://calendar.google.com/calendar/render?'+new URLSearchParams({
 function fill(j){const f=$('jf');f.reset();for(const k of['s','e','n','tel','fee','dep'])if(j[k]!=null)f[k].value=j[k];if(j.s){f.e.value=j.e||j.s;f.s.dataset.p=j.s}if(j.id){f.rd.value=opt(j).d;f.rt.value=opt(j).t}}
 $('jf').s.onchange=ev=>{const s=ev.target,e=$('jf').e;if(!e.value||e.value===s.dataset.p||e.value<s.value)e.value=s.value;s.dataset.p=s.value};
 $('jf').onreset=()=>{$('jf').s.dataset.p='';editing=fromReq=null;$('jh').textContent='Yeni düğün'};
-$('jf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,j={s:f.s.value,e:f.e.value||f.s.value,n:f.n.value,tel:f.tel.value,fee:+f.fee.value,dep:+f.dep.value};
+$('jf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,j={s:f.s.value,e:f.e.value||f.s.value,n:f.n.value,tel:f.tel.value,fee:num(f.fee.value),dep:num(f.dep.value)};
 if(!j.s)return say('Tarih seçin: gün, ay ve yıl.');
 if(j.e<j.s||j.dep>j.fee)return say('Tarihi veya kaporayı kontrol edin.');
 if(jobs.some(k=>k.id!==editing&&k.s<=j.e&&k.e>=j.s))return say('Bu tarihte zaten düğün var.');
@@ -150,3 +150,15 @@ return()=>{const[a,b,c]=input.value?input.value.split('-').map(Number):['','',''
 const showS=picker('ds',$('jf').s),showE=picker('de',$('jf').e);
 $('jf').s.addEventListener('change',showE);
 $('jf').addEventListener('reset',()=>setTimeout(()=>{showS();showE()}));
+
+// Para kutuları: yazarken 100.000 şeklinde gösterir, altında "100 bin TL" yazar
+function num(v){return +String(v).replace(/\D/g,'')}
+const words=n=>[[Math.floor(n/1e6),'milyon'],[Math.floor(n%1e6/1e3),'bin'],[n%1e3,'']].filter(x=>x[0]).map(x=>(x[0]+' '+x[1]).trim()).join(' ');
+function money(i){const at=i.selectionStart??i.value.length,before=i.value.slice(0,at).replace(/\D/g,'').length,digits=i.value.replace(/\D/g,'').slice(0,9);
+i.value=digits?Number(digits).toLocaleString('tr-TR'):'';
+if(document.activeElement===i){let p=0,c=0;while(p<i.value.length&&c<before)if(/\d/.test(i.value[p++]))c++;i.setSelectionRange(p,p)}
+i.nextElementSibling.textContent=+digits?words(+digits)+' TL':''}
+const cash=[$('jf').fee,$('jf').dep],showCash=()=>cash.forEach(money);
+cash.forEach(i=>i.oninput=()=>money(i));
+$('jf').addEventListener('reset',()=>setTimeout(showCash));
+const fillBase=fill;fill=function(x){fillBase(x);showCash()};
