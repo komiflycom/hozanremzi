@@ -10,7 +10,7 @@
 <title>Hozan Remzi | Kürt Düğün ve Halay Sanatçısı (Govend, Dawet)</title>
 <meta name="description" content="Hozan Remzi: Vanlı Kürt halay sanatçısı; Türkiye, Avrupa, Amerika, Rusya, İran, Irak ve dünyanın her yerinde programlar. Kürt düğünü, govend ve dawet müzikleri, videolar ve düğün tarihi için WhatsApp rezervasyonu.">
 <meta name="keywords" content="Hozan Remzi, Kürt düğünü, Kürtçe halay, govend, dawet, Van düğün sanatçısı, İstanbul Kürt düğün sanatçısı, Kurdish wedding singer">
-<link rel="canonical" href="https://hozanremzi.com/">
+<link rel="canonical" href="https://hozanremzi.com/"><link rel="alternate" hreflang="tr" href="https://hozanremzi.com/"><link rel="alternate" hreflang="ku" href="https://hozanremzi.com/ku/"><link rel="alternate" hreflang="en" href="https://hozanremzi.com/en/"><link rel="alternate" hreflang="x-default" href="https://hozanremzi.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Hozan Remzi | Kürt Düğün ve Halay Sanatçısı (Govend, Dawet)"><meta property="og:description" content="Hozan Remzi: Vanlı Kürt halay sanatçısı. Kürt düğünü, govend ve dawet müzikleri, videolar ve düğün tarihi için WhatsApp rezervasyonu."><meta property="og:url" content="https://hozanremzi.com/"><meta property="og:image" content="https://hozanremzi.com/kapak.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "name": "Hozan Remzi", "url": "https://hozanremzi.com/", "image": "https://hozanremzi.com/kapak.jpg", "description": "Hozan Remzi: Vanlı Kürt halay sanatçısı. Kürt düğünü, govend ve dawet müzikleri, videolar ve düğün tarihi için WhatsApp rezervasyonu.", "genre": ["Kürt müziği", "Halay", "Govend"], "telephone": "+905323328778", "sameAs": ["https://music.apple.com/tr/artist/hozan-remzi/489305314", "https://www.deezer.com/us/artist/1666339"]}</script>
 <meta name="claude:search" content="Hozan Remzi için Türkçe, Kurmancî ve İngilizce düğün müziği sitesi. Müzik bağlantıları, düğün tarihi sorma ve ücret-kapora takip paneli.">
@@ -220,7 +220,8 @@ done:["Kaydedildi:","Hat tomarkirin:","Saved:"],
 nosave:["Bu tarayıcıda kayıt yapılamadı.","Di vê gerokê de nehat tomarkirin.","Could not save in this browser."]
 };
 const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
-let L=get('chosen')?+get('lang'):1,jobs=[];try{jobs=JSON.parse(get('jobs'))||[]}catch(e){}
+const PAGE=0;if(!PAGE&&get('chosen')&&+get('lang'))location.replace(['/','/ku/','/en/'][+get('lang')]||'/');
+let L=PAGE,jobs=[];try{jobs=JSON.parse(get('jobs'))||[]}catch(e){}
 const t=k=>T[k][L],tl=n=>n.toLocaleString('tr-TR')+' ₺',day=s=>s.split('-').reverse().join('.');
 let PHONE='905323328778',col=null;
 const ready=()=>$('d').value&&$('city').value.trim()&&$('rname').value.trim()&&$('rtel').value.replace(/\D/g,'').length>=10;
@@ -234,12 +235,13 @@ function lang(n){L=n;set('lang',n);document.documentElement.lang=['tr','ku','en'
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
 document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===n));
 links()}
-document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lang(+b.dataset.l));
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go(+b.dataset.l));
+function go(n){set('chosen','1');set('lang',n);if(n===PAGE){lang(n);$('pick').close()}else location.href=['/','/ku/','/en/'][n]}
 $('rname').oninput=$('rtel').oninput=$('d').oninput=$('city').oninput=$('note').oninput=links;
 document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{document.body.dataset.tab=b.dataset.tab;document.querySelectorAll('nav [data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b))});lang(L);
-document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{lang(+b.dataset.pick);set('chosen','1');$('pick').close()});
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>go(+b.dataset.pick));
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>set('chosen','1')));
-if(!get('chosen'))$('pick').showModal();
+if(!get('chosen')&&!PAGE)$('pick').showModal();
 </script>
 <script src="config.js"></script>
 <script>
@@ -248,8 +250,8 @@ const SOC={instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',youtube:'Yo
 function showSite(s){const num=v=>/^\d{10,15}$/.test(v||'')?v:'',p=num(s.phone)||'905323328778',w=num(s.intl)||'33753441762';
 showPhone(p);$('waw').href='https://wa.me/'+w;$('waw').textContent='WhatsApp '+(w==='33753441762'?'+33 753 44 17 62':'+'+w);$('waw2').href='https://wa.me/'+p;$('waw2').textContent='WhatsApp '+(p==='905323328778'?'+90 532 332 87 78':'+'+p);
 const g=$('socials');g.textContent='';for(const k in SOC){if(!/^https:\/\//.test(s[k]||''))continue;const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=s[k];a.textContent=SOC[k];g.append(a)}}
-(()=>{const C=window.SUPABASE||{};if(!C.url)return;fetch(C.url+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{const s=x[0]&&x[0].data;if(!s)return;showSite(s);if(s.title)document.title=s.title;
-for(const[n,v]of[['description',s.desc],['keywords',s.keys],['google-site-verification',s.gverify]]){if(!v)continue;let m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement('meta');m.name=n;document.head.append(m)}m.content=v}}).catch(()=>{})})();
+(()=>{const C=window.SUPABASE||{};if(!C.url)return;fetch(C.url+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{const s=x[0]&&x[0].data;if(!s)return;showSite(s);if(s.title&&!PAGE)document.title=s.title;
+for(const[n,v]of[['description',s.desc],['keywords',s.keys],['google-site-verification',s.gverify]]){if(!v||(PAGE&&n!=='google-site-verification'))continue;let m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement('meta');m.name=n;document.head.append(m)}m.content=v}}).catch(()=>{})})();
 </script>
 <script>
 if(location.hash==='#65')location.replace('65/');
