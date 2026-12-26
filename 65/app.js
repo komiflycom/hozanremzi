@@ -72,8 +72,14 @@ card('trs',(k+1)+'. '+x.title,el('a','Aç',{className:'b',href,target:'_blank',r
 btn('Başlık',()=>{const i=el('input','',{value:x.title}),c=$('trs').children[k];c.append(i,btn('Kaydet',()=>run(async()=>need(await db('tracks?id=eq.'+x.id,'PATCH',{title:i.value})))))}),
 del(async()=>need(await db('tracks?id=eq.'+x.id,'DELETE'))))})}
 async function load(){[reqs,jobs,trs]=await Promise.all([db('requests?select=*&order=created_at.desc'),db('jobs?select=id,s,e,n,tel,fee,dep&order=s'),db('tracks?select=*&order=pos,id')]);draw()}
-const addTrack=r=>db('tracks?on_conflict=src','POST',{...r,pos:trs.length+1},{Prefer:'resolution=merge-duplicates,return=representation'}).then(need);
-$('mf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,u=f.u.value.trim(),id=(u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+const vid=u=>(u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/i)||[])[1];
+const same=x=>{if(x.kind==='yt')return 'yt:'+x.src;const id=vid(x.src);if(id)return 'yt:'+id;
+try{const u=new URL(x.src);for(const k of[...u.searchParams.keys()])if(/^(si|feature|utm_\w+|fbclid|igsh)$/i.test(k))u.searchParams.delete(k);
+return u.hostname.replace(/^(www|m)\./,'')+u.pathname.replace(/\/+$/,'')+u.search}catch(e){return x.src}};
+const addTrack=async r=>{const now=await db('tracks?select=kind,src'),k=same(r);
+if(now.some(x=>same(x)===k))throw Error('Bu link zaten listede, tekrar eklenmedi.');
+return need(await db('tracks?on_conflict=src','POST',{...r,pos:trs.length+1},{Prefer:'resolution=ignore-duplicates,return=representation'}))};
+$('mf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,u=f.u.value.trim(),id=vid(u);
 if(!u.startsWith('https://'))return say('Link https:// ile başlamalı.');
 run(async()=>{await addTrack({kind:id?'yt':'link',src:id||u,title:f.t.value||new URL(u).hostname.replace('www.','')});f.reset()})};
 $('mp3').onchange=ev=>run(async()=>{say('Yükleniyor…');for(const file of ev.target.files){const n=Date.now()+(/m4a$/i.test(file.name)?'.m4a':'.mp3');

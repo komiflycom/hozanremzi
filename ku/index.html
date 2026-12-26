@@ -88,6 +88,7 @@ body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;posit
 #play::before{margin-right:.55em}#play[data-t=start_r]::before{clip-path:polygon(8% 0,100% 50%,8% 100%)}
 #radio.yt:not(.live) #player{position:relative;background-size:cover;background-position:center;cursor:pointer}#radio.yt:not(.live) #yt{display:none}
 #radio.yt:not(.live) #player::after{content:"";position:absolute;left:50%;top:50%;width:56px;height:64px;margin:-32px -24px;background:#d6ab5e;clip-path:polygon(15% 0,100% 50%,15% 100%)}
+.tracks [hidden],#more[hidden]{display:none!important}
 </style>
 </head>
 <body data-tab="home">
@@ -105,7 +106,7 @@ body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;posit
 <p id="now" aria-live="polite"></p>
 <div class="row ctl"><button type="button" id="prev" data-t="prev">Berê</button><button type="button" id="play" class="p" data-t="start_r">Radyoyê veke</button><button type="button" id="next" data-t="next">Paşê</button></div>
 <p class="hint" id="hint"></p>
-<h2 data-t="vids">Vîdyoyên wî</h2><div class="tracks" id="tracks"></div>
+<h2 data-t="vids">Vîdyoyên wî</h2><div class="tracks" id="tracks"></div><button type="button" id="more" data-t="more" hidden style="display:block;margin:14px auto 0"></button>
 <audio id="au" preload="auto"></audio>
 </section>
 <section id="world"><h2 data-t="world_h">Li her derê cîhanê</h2><p data-t="world_p">Hozan Remzi li Tirkiyeyê û li derveyî welat beşdarî dawet, şevên hineyê, festîval û bernameyên taybet dibe.</p>
@@ -184,6 +185,8 @@ url:["Link","Lînk","Link"],addb:["Linki ekle","Lînkê zêde bike","Add link"],
 ok:["Tamam.","Temam.","Done."],
 fail:["Eklenemedi. Sitenin sahibi olarak Claude hesabınızla girin ve linki kontrol edin.","Nehat zêdekirin. Bi hesabê xwedî yê Claude têkevin û lînkê kontrol bikin.","Could not add. Sign in to Claude as the site owner and check the link."],
 vids:["Videoları","Vîdyoyên wî","Videos"],
+more:["Daha fazla","Zêdetir","Show more"],
+showall:["Tümünü göster","Hemûyan nîşan bide","Show all"],
 tabb:["Düğün rezervasyonu","Rezervasyona dawetê","Wedding booking"],
 taba:["Sanatçı ve müzik","Hunermend û muzîk","Artist and music"],
 city:["Düğün ülkesi ve şehri","Welat û bajarê dawetê","Wedding country and city"],
@@ -305,19 +308,27 @@ if(h==='music.apple.com'&&/\/(album|playlist|song)\//.test(p))return['https://em
 if(h==='soundcloud.com')return['https://w.soundcloud.com/player/?url='+encodeURIComponent(u),300];
 if((h==='youtube.com'||h==='music.youtube.com')&&p==='/playlist'&&/^[\w-]+$/.test(x.searchParams.get('list')||''))return['https://www.youtube-nocookie.com/embed/videoseries?list='+x.searchParams.get('list'),220];
 return null}
-let drawn='';
+let drawn='',shown=10;
+function limit(){const l=[...$('tracks').children],m=$('more');l.forEach((b,k)=>b.hidden=k>=shown);
+m.hidden=l.length<=shown;m.dataset.t=shown<30?'more':'showall';m.textContent=t(m.dataset.t)}
+$('more').onclick=()=>{shown=shown<30?shown+10:Infinity;limit()};
 function platforms(){const L_=all.filter(x=>x.kind==='link'&&/^https:\/\//.test(x.src)),key=JSON.stringify(L_.map(x=>[x.src,x.title]));$('platforms').hidden=!L_.length;if(key===drawn)return;drawn=key;const g=$('plist');g.textContent='';
 L_.forEach(x=>{const h=document.createElement('h3');h.textContent=x.title;const e=embed(x.src);
 const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=x.src;a.textContent=x.title+' ↗';
 if(e){const f=document.createElement('iframe');f.src=e[0];f.height=e[1];f.title=x.title;f.loading='lazy';f.allow='encrypted-media; fullscreen';g.append(h,f,a)}else g.append(a)})}
-function render(){const mp=all.filter(x=>x.kind==='mp3'),v=all.filter(x=>x.kind==='yt');
+const vid=u=>(u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/i)||[])[1];
+const same=x=>{if(x.kind==='yt')return 'yt:'+x.src;const id=vid(x.src);if(id)return 'yt:'+id;
+try{const u=new URL(x.src);for(const k of[...u.searchParams.keys()])if(/^(si|feature|utm_\w+|fbclid|igsh)$/i.test(k))u.searchParams.delete(k);
+return u.hostname.replace(/^(www|m)\./,'')+u.pathname.replace(/\/+$/,'')+u.search}catch(e){return x.src}};
+function render(){const seen=new Set();all=all.filter(x=>{const k=same(x);return !seen.has(k)&&seen.add(k)});
+const mp=all.filter(x=>x.kind==='mp3'),v=all.filter(x=>x.kind==='yt');
 const cur=queue[i];queue=mp.length?mp:v;i=Math.max(0,queue.findIndex(x=>cur&&x.src===cur.src));
 const g=$('tracks');g.textContent='';
 all.filter(x=>x.kind!=='link').forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.src=x.src;
 if(x.kind==='yt'){const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='https://i.ytimg.com/vi/'+x.src+'/mqdefault.jpg';b.append(im)}
 b.append((x.kind==='mp3'?'♫ ':'')+x.title);
 b.onclick=()=>{queue=x.kind==='mp3'?mp:v;i=queue.indexOf(x);play();box.scrollIntoView()};g.append(b)});
-platforms();show();if(v.length&&!mp.length)pre()}
+limit();platforms();show();if(v.length&&!mp.length)pre()}
 $('player').onclick=()=>{if(!yt&&!on)play()};
 const rows=async()=>{const r=await fetch(base+'/rest/v1/tracks?select=id,kind,src,title,pos&order=pos,id',{headers:{apikey:C.key}});if(!r.ok)throw 0;return r.json()};
 async function load(){if(base&&C.key){try{all=await rows()}catch(e){}}render()}
