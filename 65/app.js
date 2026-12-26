@@ -166,3 +166,8 @@ const cash=[$('jf').fee,$('jf').dep],showCash=()=>cash.forEach(money);
 cash.forEach(i=>i.oninput=()=>money(i));
 $('jf').addEventListener('reset',()=>setTimeout(showCash));
 const fillBase=fill;fill=function(x){fillBase(x);showCash()};
+
+{const box=el('div'),name=el('input','',{placeholder:'Yeni başlık (tüm liste için)'}),num=el('input','',{type:'checkbox'}),lab=el('label'),b=btn('Tüm başlıkları güncelle',()=>{const t=name.value.trim();if(!t)return say('Başlık yazın.');
+if(!b.armed){b.armed=1;b.textContent=trs.length+' başlık değişecek. Onayla';return}b.armed=0;b.textContent='Tüm başlıkları güncelle';
+run(async()=>{await saving;await Promise.all(trs.map((x,k)=>db('tracks?id=eq.'+x.id,'PATCH',{title:num.checked?t+' '+(k+1):t}).then(need)))})});
+const reset=()=>{b.armed=0;b.textContent='Tüm başlıkları güncelle'};name.oninput=num.onchange=reset;num.style.width='auto';lab.append(num,' Numara ekle (1, 2, 3…)');box.append(name,lab,b);$('trs').before(box)}
