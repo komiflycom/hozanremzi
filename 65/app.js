@@ -51,6 +51,7 @@ if(fromReq)need(await db('requests?id=eq.'+fromReq,'PATCH',{status:'tutuldu'}));
 function view(v){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 const move=(k,d)=>run(async()=>{const l=[...trs];if(!l[k+d])return;[l[k],l[k+d]]=[l[k+d],l[k]];for(const[i,x]of l.entries())if(x.pos!==i+1)need(await db('tracks?id=eq.'+x.id,'PATCH',{pos:i+1}))});
+const top1=k=>run(async()=>{const l=[...trs];if(!k)return;l.unshift(...l.splice(k,1));for(const[i,x]of l.entries())if(x.pos!==i+1)need(await db('tracks?id=eq.'+x.id,'PATCH',{pos:i+1}))});
 function pick(j){const l=el('label'),c=el('input','',{type:'checkbox',checked:!opt(j).off});c.style.width='auto';c.onchange=()=>setOpt(j.id,{off:!c.checked});l.append(c,' Toplu hatırlatmaya dahil');return l}
 $('bulk').onclick=()=>{const all=jobs.filter(j=>j.e>=today()&&!opt(j).off),list=all.filter(future),n=all.length-list.length;
 if(!list.length)return say(n?late:'Eklenecek düğün yok.');ics(list,'dugun-hatirlatmalari.ics');say(list.length+' düğün takvim dosyasına eklendi'+(n?', '+n+' tanesinin zamanı geçmiş.':'.'))};
@@ -64,7 +65,7 @@ jobs.forEach(j=>{const active=j.e>=today();if(active)rest+=j.fee-j.dep;
 card('jobs',(active?'🟢 Aktif':'✔ Geçti')+'\n'+info(j)+'\nÜcret: '+tl(j.fee)+' · Kapora: '+tl(j.dep)+(active?'\n🔔 '+opt(j).d+' gün önce, saat '+opt(j).t:''),...(active?[pick(j),btn('🍏 iPhone hatırlat',()=>iphone(j)),btn('🤖 Android hatırlat',()=>android(j))]:[]),btn('Düzenle',()=>{fill(j);editing=j.id;$('jh').textContent='Düğünü düzenle';scrollTo(0,0)}),del(async()=>need(await db('jobs?id=eq.'+j.id,'DELETE'))))});
 $('sum').textContent='Aktif düğünlerden alınacak: '+tl(rest);
 $('trs').textContent='';trs.forEach((x,k)=>{const href=x.kind==='yt'?'https://www.youtube.com/watch?v='+x.src:x.src;
-card('trs',(k+1)+'. '+x.title,el('a','Aç',{className:'b',href,target:'_blank',rel:'noopener'}),btn('↑',()=>move(k,-1)),btn('↓',()=>move(k,1)),
+card('trs',(k+1)+'. '+x.title,el('a','Aç',{className:'b',href,target:'_blank',rel:'noopener'}),btn('En başa al',()=>top1(k)),btn('Bir üste al',()=>move(k,-1)),btn('Bir alta al',()=>move(k,1)),
 btn('Başlık',()=>{const i=el('input','',{value:x.title}),c=$('trs').children[k];c.append(i,btn('Kaydet',()=>run(async()=>need(await db('tracks?id=eq.'+x.id,'PATCH',{title:i.value})))))}),
 del(async()=>need(await db('tracks?id=eq.'+x.id,'DELETE'))))})}
 async function load(){[reqs,jobs,trs]=await Promise.all([db('requests?select=*&order=created_at.desc'),db('jobs?select=id,s,e,n,tel,fee,dep&order=s'),db('tracks?select=*&order=pos,id')]);draw()}
