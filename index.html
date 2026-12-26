@@ -49,40 +49,51 @@ details,footer{background:#100c0de6;padding:20px}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:28px 22px;text-align:center;max-width:min(92vw,420px)}dialog::backdrop{background:#000c}dialog .row{justify-content:center}
 header{min-height:54vh;padding-top:24vh;padding-bottom:16px}
 nav button[aria-pressed=true]{background:var(--gold);color:#1a1207;text-shadow:none}nav button{text-shadow:none;background:#100c0dcc}
-body[data-tab=book] :is(#hayat,#hits,#sos,#muzik,details),body[data-tab=art] #tarih{display:none}
+body[data-tab=home] :is(#tarih,#hayat,#hits,#sos,#muzik),body[data-tab=book] :is(#hayat,#hits,#sos,#muzik),body[data-tab=art] #tarih{display:none}
 textarea{display:block;width:100%;font:inherit;padding:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px}
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .vids a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:16/10;padding:12px;border-radius:10px;overflow:hidden;color:#fff;font:700 19px/1.3 "Playfair Display",serif;text-decoration:none;text-align:left;background:linear-gradient(#0000 30%,#000e),url(kapak.jpg) 65% 20%/cover}
 .vids a::before{content:"▶";position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#c4122fe6;display:grid;place-items:center;font-size:20px}
 .vids a:hover{outline:2px solid var(--gold)}.vids small{font:13px Manrope,sans-serif;color:#ddd}
-body[data-tab=art] #videos{display:none}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 24px}.facts b{display:block;font:700 26px "Playfair Display",serif;color:var(--gold)}.facts span{font-size:13px;line-height:1.4;display:block}
 .tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px}.tags li{border:1px solid var(--line);border-radius:20px;padding:3px 12px}
-body[data-tab=book] #panel,body[data-tab=art] #panel,body[data-tab=adm] :is(#videos,#tarih,#hayat,#hits,#sos,#muzik){display:none}
+body:not([data-tab=adm]) #panel,body[data-tab=adm] :is(#radio,#tarih,#hayat,#hits,#sos,#muzik){display:none}
 body[data-tab=adm] header{min-height:0;padding-top:56px}
 #f label,#setbox label{max-width:none}
 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}figure{margin:0}.vids{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 #admin :is(#lt,#lu,#add),#admin label:has(#lt,#lu),#admin h2:has(+label #lt),#mine,#setbox{display:none}
 body[data-tab=adm] :is(nav,footer){display:none}
+header{min-height:0;padding-top:12vh;padding-bottom:10px}h1{font-size:40px;margin:6px 0}header [data-t=sub]{font-size:15px}
+nav{margin-top:12px;gap:6px}nav button{padding:8px 12px;font-size:13px}#radio{padding-top:16px}#radio h2{font-size:26px}
+body:is([data-tab=book],[data-tab=art]) #radio{background:none;border:0;padding:0;margin:0}
+body:is([data-tab=book],[data-tab=art]) #radio>:not(#player){display:none}
+body:is([data-tab=book],[data-tab=art]) #player{display:none}
+body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;position:fixed;right:8px;bottom:8px;width:220px;height:200px;z-index:5;box-shadow:0 4px 20px #000}
+#player{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}#player iframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+#radio:not(.yt) #player{aspect-ratio:4/3;background:url(kapak.jpg) 65% 20%/cover}#radio:not(.yt) #yt{display:none}
+#now{font:700 20px/1.3 "Playfair Display",serif;text-align:center;margin:14px 0}.ctl{justify-content:center}#play{font-size:18px;padding:14px 26px}
+.hint{font-size:13px;color:var(--mute);text-align:center}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tracks button{padding:6px;text-align:left;font-size:13px;line-height:1.35}.tracks img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;margin-bottom:6px}.tracks button[aria-current=true]{border-color:var(--gold);color:var(--gold)}
+.song{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.song button{padding:6px 12px}
 </style>
 </head>
-<body data-tab="book">
+<body data-tab="home">
 <dialog id="pick" aria-label="Ziman / Dil / Language"><h2>Zimanê xwe hilbijêre</h2><p>Dil seçin / Choose your language</p><div class="row"><button class="p" data-pick="1" lang="ku">Kurdî</button><button data-pick="0" lang="tr">Türkçe</button><button data-pick="2" lang="en">English</button></div></dialog>
 <header>
 <div class="row" id="langs"><button data-l="1">Kurdî</button><button data-l="0">Türkçe</button><button data-l="2">English</button></div>
 <h1>Hozan Remzi</h1>
 <div data-t="sub"></div>
-<nav class="row"><button data-tab="book" data-t="tabb" aria-pressed="true"></button><button data-tab="art" data-t="taba" aria-pressed="false"></button></nav>
+<nav class="row"><button data-tab="home" data-t="radio" aria-pressed="true"></button><button data-tab="book" data-t="tabb" aria-pressed="false"></button><button data-tab="art" data-t="taba" aria-pressed="false"></button></nav>
 </header>
 <main>
-<section id="videos"><h2 data-t="vids"></h2><div class="vids">
-<figure><iframe src="https://www.youtube.com/embed/DtwmuFkWm2o" title="Wer Govende" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Wer Govende · Hozan Remzi û Berfin</figcaption></figure>
-<figure><iframe src="https://www.youtube.com/embed/NlB9cvKWvCs" title="Govend Halay" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Govend Halay · Hozan Remzi û Berfin</figcaption></figure>
-<figure><iframe src="https://www.youtube.com/embed/e_e4aXdffbc" title="Govend" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Govend · Elif Biyani û Hozan Remzi</figcaption></figure>
-<figure><iframe src="https://www.youtube.com/embed/wpNYK7HX7xQ" title="Granî, Delilo potpori" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Granî, Delilo potpori · Hozan Remzi</figcaption></figure>
-<figure><iframe src="https://www.youtube.com/embed/N2I6HcDaKPU" title="Govendi" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Govendi · Daweta Wane 3</figcaption></figure>
-<figure><iframe src="https://www.youtube.com/embed/vEYov0oLwzA" title="Mahsup" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>Mahsup · Hozan Remzi</figcaption></figure>
-</div></section>
+<section id="radio"><h2 data-t="radio"></h2>
+<div id="player"><div id="yt"></div></div>
+<p id="now" aria-live="polite"></p>
+<div class="row ctl"><button type="button" id="prev" data-t="prev"></button><button type="button" id="play" class="p" data-t="start_r"></button><button type="button" id="next" data-t="next"></button></div>
+<p class="hint" id="hint"></p>
+<h2 data-t="vids"></h2><div class="tracks" id="tracks"></div>
+<audio id="au" preload="auto"></audio>
+</section>
 <section id="tarih"><h2 data-t="ask"></h2>
 <p data-t="askp"></p>
 <label><span data-t="date"></span><input type="date" id="d"></label>
@@ -129,7 +140,13 @@ body[data-tab=adm] :is(nav,footer){display:none}
 <label><span data-t="title"></span><input id="lt" maxlength="60"></label>
 <label><span data-t="url"></span><input id="lu" type="url" placeholder="https://"></label>
 <button class="p" id="add" data-t="addb"></button> <span id="lm" role="status"></span>
-<div id="mine"></div><p></p>
+<div id="mine"></div>
+<div id="media"><h2 data-t="media"></h2>
+<label><span data-t="ytadd"></span><textarea id="ytin" rows="3" placeholder="https://www.youtube.com/watch?v=..."></textarea></label>
+<button type="button" class="p" id="ytbtn" data-t="addv"></button>
+<label><span data-t="mp3add"></span><input type="file" id="mp3" accept="audio/*,.mp3,.m4a" multiple></label>
+<button type="button" class="p" id="mpbtn" data-t="upload"></button> <span id="mm" role="status"></span>
+<div id="songsAdm"></div></div><p></p>
 <button id="out" data-t="logout"></button>
 </div>
 </section>
@@ -183,6 +200,18 @@ f1:["Van Başkale’de doğdu","Li Elbaka Wanê ji dayik bû","Born in Başkale,
 f2:["İlk albümü","Albûma yekem","First album"],
 f3:["Kürt halayı ve düğün müziği","Govenda Kurdî û muzîka dawetê","Kurdish halay and wedding music"],
 tabp:["Panel","Panel","Panel"],
+radio:["Radyo ve videolar","Radyo û vîdyo","Radio & videos"],
+start_r:["▶ Radyoyu başlat","▶ Radyoyê veke","▶ Start radio"],
+stop_r:["■ Durdur","■ Rawestîne","■ Stop"],
+prev:["⏮ Önceki","⏮ Berê","⏮ Previous"],next:["Sonraki ⏭","Paşê ⏭","Next ⏭"],
+media:["Şarkılar ve videolar","Stran û vîdyo","Songs and videos"],
+ytadd:["YouTube linkleri (her satıra bir tane)","Lînkên YouTube (her rêzê yek)","YouTube links (one per line)"],
+addv:["Videoları ekle","Vîdyoyan zêde bike","Add videos"],
+mp3add:["Şarkı dosyası (MP3): telefon kilitliyken de çalar","Pelê stranê (MP3)","Song file (MP3): plays with the phone locked"],
+upload:["Şarkıları yükle","Stranan bar bike","Upload songs"],
+wait:["Lütfen bekleyin…","Ji kerema xwe li bendê bin…","Please wait…"],
+locked:["Telefon kilitliyken de çalmaya devam eder.","Dema telefon girtî be jî lêdide.","Keeps playing with the phone locked."],
+ytonly:["YouTube videoları ekran açıkken çalar.","Vîdyoyên YouTube dema ekran vekirî be lêdidin.","YouTube videos play while the screen is on."],
 seth:["Ayarlar","Mîheng","Settings"],
 num:["WhatsApp ve telefon numarası","Hejmara WhatsApp û telefonê","WhatsApp and phone number"],
 numb:["Numarayı kaydet","Hejmarê tomar bike","Save number"],
@@ -234,7 +263,7 @@ document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+
 $('msg').textContent=$('err').textContent=$('after').textContent='';links();list()}
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lang(+b.dataset.l));
 $('d').oninput=$('city').oninput=$('note').oninput=links;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.body.dataset.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b))});$('from').oninput=$('to').oninput=list;
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{document.body.dataset.tab=b.dataset.tab;document.querySelectorAll('nav [data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b))});$('from').oninput=$('to').oninput=list;
 $('go').onclick=async()=>{const x=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pin').value)));
 if([...x].map(b=>b.toString(16).padStart(2,'0')).join('')!=='5275590557490bfa153709a22f76811ce12f3bd07d69d13be3bbf201dd272809'){$('msg').textContent=t('bad');return}
 $('pin').value=$('msg').textContent='';$('lock').hidden=true;$('admin').hidden=false};
@@ -279,7 +308,7 @@ col=c;c.onSnapshot(q=>{jobs=q.docs.map(d=>d.data());list()},()=>{$('err').textCo
 </script>
 <script>
 const route=()=>{const a=location.hash==='#65'||/\/65(\.html|\/(index\.html)?)?$/.test(location.pathname);
-if(a){document.body.dataset.tab='adm';if($('pick').open)$('pick').close()}else if(document.body.dataset.tab==='adm')document.body.dataset.tab='book'};
+if(a){document.body.dataset.tab='adm';if($('pick').open)$('pick').close()}else if(document.body.dataset.tab==='adm')document.body.dataset.tab='home'};
 addEventListener('hashchange',route);route();
 </script>
 <script src="config.js"></script>
@@ -298,8 +327,70 @@ $('go').onclick=async()=>{$('msg').textContent='';try{S=await auth('password',{e
 try{let old=[];try{old=JSON.parse(get('jobs'))||[]}catch(e){}
 if(old.length){await put(old.map((j,i)=>({id:j.id||'j0'+i,s:j.s,e:j.e,n:j.n||'',tel:j.tel||'',fee:j.fee,dep:j.dep})));localStorage.removeItem('jobs')}
 await load()}catch(e){S=null;$('msg').textContent=t('nodb');return}
-col=store;$('pin').value='';$('lock').hidden=true;$('admin').hidden=false};
-$('out').onclick=()=>{S=null;col=null;jobs=[];list();$('after').textContent='';$('lock').hidden=false;$('admin').hidden=true};
+col=store;$('pin').value='';$('lock').hidden=true;$('admin').hidden=false;radioAdmin({base,key:C.key,api,token:()=>S.access_token})};
+$('out').onclick=()=>{radioAdmin(null);S=null;col=null;jobs=[];list();$('after').textContent='';$('lock').hidden=false;$('admin').hidden=true};
+})();
+</script>
+<script>
+(()=>{const C=window.SUPABASE||{},base=(C.url||'').replace(/\/+$/,'');
+const FALLBACK=[{kind:'yt',src:'DtwmuFkWm2o',title:'Wer Govende · Hozan Remzi û Berfin'},{kind:'yt',src:'NlB9cvKWvCs',title:'Govend Halay · Hozan Remzi û Berfin'},{kind:'yt',src:'e_e4aXdffbc',title:'Govend · Elif Biyani û Hozan Remzi'},{kind:'yt',src:'wpNYK7HX7xQ',title:'Granî, Delilo potpori'},{kind:'yt',src:'N2I6HcDaKPU',title:'Govendi'},{kind:'yt',src:'vEYov0oLwzA',title:'Mahsup'},{kind:'yt',src:'vaQKmTuhkBk',title:'Wer Govende'},{kind:'yt',src:'hmppKieim2k',title:'Wer Govende · Hozan Remzi û Berfin Demir'},{kind:'yt',src:'A8HruFcSsGM',title:'Wer Govende Sineme'},{kind:'yt',src:'YJE1JqljMOM',title:'Her Webû / Evîna Dilê Min'},{kind:'yt',src:'2ad5pzdNS4I',title:'Govend 3 / Şeş Bendî · Fato, Gula Tehtika, Nazo'},{kind:'yt',src:'DcI1fEN8FCQ',title:'Govend Granî Delîlo potpori · Hozan Remzi û Hezi'},{kind:'yt',src:'WI03vsOkops',title:'Potporî'},{kind:'yt',src:'eWgb1Qq_JSE',title:'Hareketli potpori'},{kind:'yt',src:'HCNAA8Kflss',title:'Kürtçe Süper Halaylar 1'},{kind:'yt',src:'zvsQdes8Th4',title:'Ağır Halay'},{kind:'yt',src:'VByKt880pAw',title:'Diyarbekir'},{kind:'yt',src:'-CsSlr3ScsI',title:'Derocan'},{kind:'yt',src:'Alw18z8BUgE',title:'Kofî / Şemmamê'},{kind:'yt',src:'ghHR_xtKUI0',title:'Yar Şemamê'},{kind:'yt',src:'A9cnLzZ4aOQ',title:'Şemamê Bûkê'},{kind:'yt',src:'BUO1IAOcO6U',title:'Lîzane'},{kind:'yt',src:'iDO3VVUgJAo',title:'Lo Berxo'}];
+let all=FALLBACK,queue=[],i=0,on=false,yt=null,ready=false,adm=null,fails=0;
+const au=$('au'),box=$('radio');
+const audioMode=()=>queue.length&&queue[0].kind==='mp3';
+function label(){const b=$('play');b.dataset.t=on?'stop_r':'start_r';b.textContent=t(b.dataset.t);box.classList.toggle('on',on)}
+function show(){const x=queue[i];$('now').textContent=x?x.title:'';box.classList.toggle('yt',!!x&&x.kind==='yt');
+const h=$('hint');h.dataset.t=x&&x.kind==='yt'?'ytonly':'locked';h.textContent=t(h.dataset.t);
+document.querySelectorAll('#tracks button').forEach(b=>b.setAttribute('aria-current',!!x&&b.dataset.src===x.src))}
+function halt(){au.pause();if(ready)yt.pauseVideo()}
+function play(){const x=queue[i];if(!x)return;on=true;label();show();
+if(x.kind==='mp3'){if(ready)yt.pauseVideo();if(au.dataset.src!==x.src){au.dataset.src=x.src;au.src=x.src}
+au.play().catch(()=>{on=false;label()});
+if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:x.title,artist:'Hozan Remzi',artwork:[{src:new URL('kapak.jpg',location.href).href}]})}}
+else{au.pause();if(ready){yt.getVideoData&&yt.getVideoData().video_id===x.src?yt.playVideo():yt.loadVideoById(x.src)}else api_()}}
+function stop(){on=false;label();halt()}
+function step(n){if(!queue.length)return;i=(i+n+queue.length)%queue.length;play()}
+function api_(){if($('ytapi'))return;window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{videoId:(queue[i]&&queue[i].kind==='yt'?queue[i]:all.find(v=>v.kind==='yt')||{}).src,playerVars:{playsinline:1,rel:0},events:{
+onReady:()=>{ready=true;if(on&&queue[i].kind==='yt')yt.loadVideoById(queue[i].src)},
+onStateChange:e=>{if(e.data===0)step(1);if(e.data===1){fails=0;if(queue[i]&&queue[i].kind==='yt'){on=true;label()}}},
+onError:()=>{if(on&&++fails<queue.length)step(1)}}})};
+const sc=document.createElement('script');sc.id='ytapi';sc.src='https://www.youtube.com/iframe_api';document.head.append(sc)}
+au.onended=()=>step(1);au.onerror=()=>{if(on&&++fails<queue.length)step(1)};au.onplaying=()=>{fails=0;on=true;label()};
+if('mediaSession'in navigator){const m=navigator.mediaSession;for(const[k,f]of[['play',play],['pause',stop],['stop',stop],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)]])try{m.setActionHandler(k,f)}catch(e){}}
+$('play').onclick=()=>on?stop():play();$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+function render(){const mp=all.filter(x=>x.kind==='mp3'),v=all.filter(x=>x.kind==='yt');
+const cur=queue[i];queue=mp.length?mp:v;i=Math.max(0,queue.findIndex(x=>cur&&x.src===cur.src));
+const g=$('tracks');g.textContent='';
+[...mp,...v].forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.src=x.src;
+if(x.kind==='yt'){const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='https://i.ytimg.com/vi/'+x.src+'/mqdefault.jpg';b.append(im)}
+b.append((x.kind==='mp3'?'♫ ':'')+x.title);
+b.onclick=()=>{queue=x.kind==='mp3'?mp:v;i=queue.indexOf(x);play();box.scrollIntoView()};g.append(b)});
+show();if(v.length&&!mp.length)api_()}
+const rows=async()=>{const r=await fetch(base+'/rest/v1/tracks?select=id,kind,src,title&order=id',{headers:{apikey:C.key}});if(!r.ok)throw 0;return r.json()};
+async function load(){if(base&&C.key){try{all=await rows()}catch(e){}}render();admin()}
+function admin(){const d=$('songsAdm');d.textContent='';if(!adm)return;all.filter(x=>x.id).forEach(x=>{const p=document.createElement('div');p.className='song';
+const n=document.createElement('span');n.textContent=(x.kind==='mp3'?'♫ ':'▶ ')+x.title;const b=document.createElement('button');b.type='button';b.textContent=t('del');
+b.onclick=async()=>{if(!b.armed){b.armed=1;b.textContent=t('sure');return}try{await adm.api('tracks?id=eq.'+x.id,{method:'DELETE'});
+if(x.kind==='mp3'){const f=x.src.split('/public/songs/')[1];if(f)await fetch(adm.base+'/storage/v1/object/songs/'+f,{method:'DELETE',headers:{apikey:adm.key,Authorization:'Bearer '+adm.token()}})}
+if(queue[i]&&queue[i].src===x.src)stop();await load()}catch(e){$('mm').textContent=t('nodb')}};p.append(n,b);d.append(p)})}
+window.radioAdmin=a=>{adm=a;$('mm').textContent='';admin()};
+const add=row=>adm.api('tracks?on_conflict=src',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(row)});
+const ytid=u=>(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+$('ytbtn').onclick=async()=>{if(!adm)return;const lines=$('ytin').value.split(/\s+/).filter(Boolean),bad=[];$('mm').textContent=t('wait');
+for(const u of lines){const id=ytid(u);if(!id){bad.push(u);continue}let title='YouTube '+id;
+try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.ok)title=(await r.json()).title}catch(e){}
+try{await add({kind:'yt',src:id,title})}catch(e){bad.push(u)}}
+$('ytin').value=bad.join('\n');$('mm').textContent=bad.length?t('wrong'):t('ok');await load()};
+$('mpbtn').onclick=async()=>{if(!adm)return;const files=[...$('mp3').files];if(!files.length)return;$('mm').textContent=t('wait');let bad=0,n=0;
+for(const f of files){const ext=/\.m4a$/i.test(f.name)?'m4a':'mp3',name=Date.now()+'-'+(n++)+'.'+ext;
+try{await adm.api('tracks?select=id&limit=1');
+const r=await fetch(adm.base+'/storage/v1/object/songs/'+name,{method:'POST',headers:{apikey:adm.key,Authorization:'Bearer '+adm.token(),'Content-Type':ext==='m4a'?'audio/mp4':'audio/mpeg'},body:f});if(!r.ok)throw 0;
+await add({kind:'mp3',src:adm.base+'/storage/v1/object/public/songs/'+name,title:f.name.replace(/\.\w+$/,'')})}catch(e){bad++}}
+$('mp3').value='';$('mm').textContent=bad?t('nodb')+' ('+bad+')':t('ok');await load()};
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{label();admin()}));
+function auto(){if(document.body.dataset.tab!=='adm'&&!on&&queue.length)play()}
+document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{label();auto()}));
+addEventListener('hashchange',()=>{if(document.body.dataset.tab==='adm')stop()});
+label();load().then(()=>{if(!$('pick').open)auto()});
 })();
 </script>
 </body>
