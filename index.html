@@ -1,22 +1,313 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<title>Hozan Remzi Panel</title><style>
-*{box-sizing:border-box}body{margin:0;background:#100c0d;color:#f3eee8;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}main{max-width:720px;margin:auto;padding:14px}
-input,textarea,button,.b{font:inherit;color:inherit;border:1px solid #ffffff2a;border-radius:8px;padding:10px;background:#1b1516;text-decoration:none}input,textarea{width:100%}button,.b{cursor:pointer;display:inline-block}
-.p,nav button[aria-pressed=true]{background:#d6ad60;color:#1a1207}label{display:block;margin:10px 0}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;background:#100c0d;padding:8px 0}nav button{padding:10px 2px}
-.c{background:#1b1516;border:1px solid #ffffff1c;border-left:3px solid #d6ad60;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.c button,.c .b{margin:6px 6px 0 0;padding:6px 10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}h2{font-size:18px;margin:22px 0 6px}small{color:#bfb3ab}#msg{position:fixed;bottom:10px;left:10px;right:10px;text-align:center;background:#d6ad60;color:#1a1207;border-radius:8px;padding:8px}#msg:empty{display:none}[hidden]{display:none!important}
-</style></head><body><main>
-<h1>Hozan Remzi Panel</h1>
-<form id="login"><label>E-posta<input id="mail" type="email" autocomplete="username" required></label><label>Şifre<input id="pw" type="password" autocomplete="current-password" required></label><button class="p">Giriş yap</button></form>
-<div id="app" hidden>
-<nav><button data-v="req">Talepler</button><button data-v="job">Düğünler</button><button data-v="mus">Müzik</button><button data-v="set">Ayarlar</button></nav>
-<section id="req"><div id="reqs"></div></section>
-<section id="job" hidden>
-<form id="jf" class="c"><h2 id="jh">Yeni düğün</h2><div class="g"><label>Tarih<input type="date" name="s" required></label><label>Bitiş (isteğe bağlı)<input type="date" name="e"></label></div><label>Düğün sahibi / yer<input name="n"></label><label>Telefon<input name="tel" type="tel"></label><div class="g"><label>Ücret ₺<input type="number" name="fee" min="0" required></label><label>Kapora ₺<input type="number" name="dep" min="0" value="0" required></label></div><button class="p">Kaydet</button> <button type="reset">Temizle</button></form>
-<p id="sum"></p><div id="jobs"></div></section>
-<section id="mus" hidden><form id="mf" class="c"><h2>Yeni link</h2><label>YouTube, Spotify, Deezer, Apple Music, SoundCloud linki<input name="u" type="url" required></label><label>Başlık<input name="t"></label><button class="p">Ekle</button><label>MP3 yükle<input type="file" id="mp3" accept="audio/*" multiple></label></form><div id="trs"></div></section>
-<section id="set" hidden><form id="sf"><div id="sfields"></div><button class="p">Ayarları kaydet</button></form>
-<h2>Google için kalıcı kayıt</h2><small>Ayarları kaydettikten sonra indirin ve GitHub'daki ana index.html yerine yükleyin. Search Console doğrulaması için bu gerekli.</small><br><button id="dl">index.html indir</button>
-<h2>Şifre değiştir</h2><input id="np" type="password" minlength="8" autocomplete="new-password" placeholder="En az 8 karakter"> <button id="npb">Değiştir</button>
-<p><button id="out">Çıkış yap</button></p></section>
-</div><div id="msg" role="status"></div></main>
-<script src="../config.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; media-src 'self' https://*.supabase.co; connect-src 'self' https://*.supabase.co https://www.youtube.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://widget.deezer.com https://embed.music.apple.com https://w.soundcloud.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="google-site-verification" content="3L8ihh_mmAkw2S6JShoEFwEXSTHq39XU_uLsuE10PAE">
+<title>Hozan Remzi | Kürt Düğün ve Halay Sanatçısı (Govend, Dawet)</title>
+<meta name="description" content="Hozan Remzi: Vanlı Kürt halay sanatçısı; Türkiye, Avrupa, Amerika, Rusya, İran, Irak ve dünyanın her yerinde programlar. Kürt düğünü, govend ve dawet müzikleri, videolar ve düğün tarihi için WhatsApp rezervasyonu.">
+<meta name="keywords" content="Hozan Remzi, Kürt düğünü, Kürtçe halay, govend, dawet, Van düğün sanatçısı, İstanbul Kürt düğün sanatçısı, Kurdish wedding singer">
+<link rel="canonical" href="https://hozanremzi.com/">
+<meta property="og:type" content="website"><meta property="og:title" content="Hozan Remzi | Kürt Düğün ve Halay Sanatçısı (Govend, Dawet)"><meta property="og:description" content="Hozan Remzi: Vanlı Kürt halay sanatçısı. Kürt düğünü, govend ve dawet müzikleri, videolar ve düğün tarihi için WhatsApp rezervasyonu."><meta property="og:url" content="https://hozanremzi.com/"><meta property="og:image" content="https://hozanremzi.com/kapak.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "name": "Hozan Remzi", "url": "https://hozanremzi.com/", "image": "https://hozanremzi.com/kapak.jpg", "description": "Hozan Remzi: Vanlı Kürt halay sanatçısı. Kürt düğünü, govend ve dawet müzikleri, videolar ve düğün tarihi için WhatsApp rezervasyonu.", "genre": ["Kürt müziği", "Halay", "Govend"], "telephone": "+905323328778", "sameAs": ["https://music.apple.com/tr/artist/hozan-remzi/489305314", "https://www.deezer.com/us/artist/1666339"]}</script>
+<meta name="claude:search" content="Hozan Remzi için Türkçe, Kurmancî ve İngilizce düğün müziği sitesi. Müzik bağlantıları, düğün tarihi sorma ve ücret-kapora takip paneli.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#100c0d;--card:#1b1516;--ink:#f3eee8;--mute:#bfb3ab;--gold:#d6ad60;--line:#ffffff1c;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.75 Manrope,system-ui,sans-serif}
+h1,h2,.albums li{font-family:"Playfair Display",Georgia,serif}
+header{display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin:auto;padding:0 24px 48px}
+header::before{content:"";order:-1;aspect-ratio:4/3;margin:0 -24px;background:linear-gradient(#100c0d00 70%,var(--bg)),url(kapak.jpg) center/cover}
+#langs{display:flex;gap:4px;justify-content:flex-end;padding:8px 0}
+h1{font-size:clamp(44px,8vw,84px);line-height:1.08;margin:12px 0;font-weight:700}
+header [data-t=sub]{color:var(--mute);font-size:19px}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+nav a,a.b,button{font:600 15px Manrope,system-ui,sans-serif;color:var(--ink);text-decoration:none;background:none;border:1px solid var(--line);border-radius:4px;padding:12px 20px;cursor:pointer}
+nav a:hover,a.b:hover,button:hover{border-color:var(--gold)}
+nav a:last-child,.p,#langs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1207}
+#langs button{padding:4px 10px;font-size:13px}
+@media(min-width:900px){header{grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr auto auto auto;column-gap:48px;padding-top:24px}
+header::before{order:0;grid-column:2;grid-row:1/-1;margin:0;border-radius:6px;background-image:url(kapak.jpg)}
+header>*{grid-column:1}#langs{justify-content:flex-start}h1{grid-row:3}}
+main{max-width:820px;margin:auto;padding:0 24px 56px}
+section{padding:56px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+h2{font-size:34px;line-height:1.2;margin:0 0 20px;font-weight:700}
+p{max-width:68ch}[data-t=bio]{white-space:pre-line;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.albums{list-style:none;padding:0;margin:32px 0 0}.albums li{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:21px}.albums span{font:14px Manrope,system-ui,sans-serif;color:var(--mute)}
+label{display:block;margin:12px 0;max-width:360px}input{display:block;width:100%;font:inherit;padding:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{border-top:1px solid var(--line);padding-top:20px}summary{cursor:pointer;color:var(--mute)}
+.job{background:var(--card);border-left:3px solid var(--gold);padding:14px;margin:10px 0}
+footer{text-align:center;padding:36px 20px;border-top:1px solid var(--line);color:var(--mute)}footer a{color:var(--gold)}
+[hidden]{display:none!important}
+header::before{display:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#100c0d33,#100c0db3),url(kapak.jpg) 65% top/cover}
+header{display:block;min-height:92vh;padding-top:52vh;text-shadow:0 2px 12px #000}
+#langs{position:absolute;top:env(safe-area-inset-top,0);right:16px}
+main{padding:0 12px 40px}section{background:#100c0dcc;border:1px solid var(--line);border-radius:10px;padding:32px 20px;margin-bottom:20px}
+details,footer{background:#100c0de6;padding:20px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:28px 22px;text-align:center;max-width:min(92vw,420px)}dialog::backdrop{background:#000c}dialog .row{justify-content:center}
+header{min-height:54vh;padding-top:24vh;padding-bottom:16px}
+nav button[aria-pressed=true]{background:var(--gold);color:#1a1207;text-shadow:none}nav button{text-shadow:none;background:#100c0dcc}
+body[data-tab=home] :is(#tarih,#hayat,#hits,#muzik),body[data-tab=book] :is(#hayat,#hits,#muzik),body[data-tab=art] #tarih{display:none}
+textarea{display:block;width:100%;font:inherit;padding:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.vids a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:16/10;padding:12px;border-radius:10px;overflow:hidden;color:#fff;font:700 19px/1.3 "Playfair Display",serif;text-decoration:none;text-align:left;background:linear-gradient(#0000 30%,#000e),url(kapak.jpg) 65% 20%/cover}
+.vids a::before{content:"▶";position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#c4122fe6;display:grid;place-items:center;font-size:20px}
+.vids a:hover{outline:2px solid var(--gold)}.vids small{font:13px Manrope,sans-serif;color:#ddd}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 24px}.facts b{display:block;font:700 26px "Playfair Display",serif;color:var(--gold)}.facts span{font-size:13px;line-height:1.4;display:block}
+.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px}.tags li{border:1px solid var(--line);border-radius:20px;padding:3px 12px}
+body[data-tab=book] :is(#platforms,#world),body[data-tab=art] #platforms,body:not([data-tab=adm]) #panel,body[data-tab=adm] :is(#world,#platforms,#legal,#radio,#tarih,#hayat,#hits,#muzik){display:none}
+body[data-tab=adm] header{min-height:0;padding-top:56px}
+#f label,#setbox label{max-width:none}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}figure{margin:0}.vids{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+#socials{justify-content:center;margin-top:10px}#socials a{padding:8px 12px;font-size:13px;background:#100c0dcc;text-shadow:none}body[data-tab=adm] #socials{display:none}
+.song a{color:inherit}
+body[data-tab=adm] :is(nav,footer){display:none}
+header{min-height:0;padding-top:12vh;padding-bottom:10px}h1{font-size:40px;margin:6px 0}header [data-t=sub]{font-size:15px}
+nav{margin-top:12px;gap:6px}nav button{padding:8px 12px;font-size:13px}#radio{padding-top:16px}#radio h2{font-size:26px}
+body:is([data-tab=book],[data-tab=art]) #radio{background:none;border:0;padding:0;margin:0}
+body:is([data-tab=book],[data-tab=art]) #radio>:not(#player){display:none}
+body:is([data-tab=book],[data-tab=art]) #player{display:none}
+body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;position:fixed;right:8px;bottom:8px;width:220px;height:200px;z-index:5;box-shadow:0 4px 20px #000}
+#player{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}#player iframe{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+#radio:not(.yt) #player{aspect-ratio:4/3;background:url(kapak.jpg) 65% 20%/cover}#radio:not(.yt) #yt{display:none}
+#now{font:700 20px/1.3 "Playfair Display",serif;text-align:center;margin:14px 0}.ctl{justify-content:center}#play{font-size:18px;padding:14px 26px}
+.hint{font-size:13px;color:var(--mute);text-align:center}
+.tracks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tracks button{padding:6px;text-align:left;font-size:13px;line-height:1.35}.tracks img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;margin-bottom:6px}.tracks button[aria-current=true]{border-color:var(--gold);color:var(--gold)}
+.song{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.song button{padding:6px 12px}
+#plist iframe{aspect-ratio:auto;width:100%;border:0;border-radius:12px;margin-bottom:4px}#plist h3{font-size:16px;margin:16px 0 6px}#plist a.b{display:inline-block;margin:6px 6px 0 0}
+#legal p{font-size:14px;color:var(--mute)}#world a.b{display:block;width:max-content;max-width:100%;margin-top:8px;border-color:var(--gold)}
+.song span{flex:1;min-width:0;overflow-wrap:anywhere}.song input{width:64px;padding:6px}.song button{padding:6px 10px}
+</style>
+</head>
+<body data-tab="home">
+<dialog id="pick" aria-label="Ziman / Dil / Language"><h2>Zimanê xwe hilbijêre</h2><p>Dil seçin / Choose your language</p><div class="row"><button class="p" data-pick="1" lang="ku">Kurdî</button><button data-pick="0" lang="tr">Türkçe</button><button data-pick="2" lang="en">English</button></div></dialog>
+<header>
+<div class="row" id="langs"><button data-l="1">Kurdî</button><button data-l="0">Türkçe</button><button data-l="2">English</button></div>
+<h1>Hozan Remzi</h1>
+<div data-t="sub"></div>
+<nav class="row"><button data-tab="home" data-t="radio" aria-pressed="true"></button><button data-tab="book" data-t="tabb" aria-pressed="false"></button><button data-tab="art" data-t="taba" aria-pressed="false"></button></nav>
+<div class="row" id="socials"></div>
+</header>
+<main>
+<section id="radio"><h2 data-t="radio"></h2>
+<div id="player"><div id="yt"></div></div>
+<p id="now" aria-live="polite"></p>
+<div class="row ctl"><button type="button" id="prev" data-t="prev"></button><button type="button" id="play" class="p" data-t="start_r"></button><button type="button" id="next" data-t="next"></button></div>
+<p class="hint" id="hint"></p>
+<h2 data-t="vids"></h2><div class="tracks" id="tracks"></div>
+<audio id="au" preload="auto"></audio>
+</section>
+<section id="world"><h2 data-t="world_h"></h2><p data-t="world_p"></p>
+<ul class="tags"><li data-t="c_tr"></li><li data-t="c_de"></li><li>Frankfurt</li><li data-t="c_fr"></li><li data-t="c_us"></li><li data-t="c_ru"></li><li data-t="c_ir"></li><li data-t="c_iq"></li><li data-t="c_all"></li></ul>
+<p><span data-t="abroad"></span> <a class="b p" id="waw" href="https://wa.me/905323328778" target="_blank" rel="noopener">WhatsApp +90 532 332 87 78</a></p></section>
+<section id="platforms"><h2 data-t="songs_h"></h2><div id="plist"></div></section>
+<section id="tarih"><h2 data-t="ask"></h2>
+<p data-t="askp"></p>
+<label><span data-t="rname"></span><input id="rname" maxlength="60" autocomplete="name"></label>
+<label><span data-t="rtel"></span><input id="rtel" type="tel" maxlength="20" autocomplete="tel"></label>
+<label><span data-t="date"></span><input type="date" id="d"></label>
+<label><span data-t="city"></span><input id="city" maxlength="60"></label>
+<label><span data-t="note"></span><textarea id="note" rows="3" maxlength="400"></textarea></label>
+<div class="row"><a class="b p" id="wa" target="_blank" rel="noopener" data-t="wa"></a><a class="b" id="sms" data-t="sms"></a></div>
+<p class="tel">0532 332 87 78</p>
+
+</section>
+<section id="hayat"><h2 data-t="abt"></h2>
+<div class="facts"><div><b>1970</b><span data-t="f1"></span></div><div><b>1995</b><span data-t="f2"></span></div><div><b>Govend</b><span data-t="f3"></span></div></div>
+<p data-t="bio"></p>
+</section>
+<section id="muzik"><h2 data-t="music"></h2>
+<ul class="albums"><li>Halay<span>2026</span></li><li>Şeş Bendi<span>2021</span></li><li>Govenda Kurdî<span>2017</span></li><li>Ez Hozanım<span>2013</span></li><li>Cola Wané<span>2011</span></li><li>Dawetame<span>2006</span></li></ul>
+</section>
+
+<section id="legal"><h2 data-t="legal_h"></h2><p data-t="legal1"></p><p data-t="legal2"></p><p data-t="legal3"></p></section>
+</main>
+<footer><ul class="tags"><li>Hozan Remzi</li><li>Kürt düğünü</li><li>Kürtçe halay</li><li>Govend</li><li>Dawet</li><li>Delilo</li><li>Granî</li><li>Şemmamê</li><li>Van düğün sanatçısı</li><li>Stranên Kurdî</li><li>Govenda Kurdî</li><li>Kurdish wedding singer</li></ul><span data-t="copy"></span><br><a class="tel" href="tel:+905323328778">0532 332 87 78</a></footer>
+<script>
+const T={
+sub:["Düğün ve kına geceleriniz için canlı müzik","Muzîka zindî ji bo dawet û şevên hineyê","Live music for your weddings and henna nights"],
+abt:["Hayatı","Jiyana wî","Biography"],
+bio:["Hozan Remzi 1970 yılında Van’ın Başkale ilçesine bağlı Öncüler (Atez) köyünde, 14 kardeşli bir ailede doğdu. İlkokulu köyünde, ortaokulu Başkale Yatılı Bölge Okulu’nda okudu; uzun yıllar çobanlık yaptı. Müziğe olan ilgisi ortaokulda, tandır evinde söylediği şarkılarla başladı. Sesi duyuldukça düğünlere ve özel günlere çağrıldı.\n\n15 yaşında İstanbul’a gitti. Sultanahmet Parkı’nda sabahladığı zor günlerin ardından bir otelde işe girdi; temizlik ve resepsiyon işlerinde çalışırken turistlerle konuşarak İngilizce öğrendi. 4-5 yıl sonra Van’a dönüp evlendi. Ailesiyle bir süre yeniden İstanbul’da yaşadıktan sonra memleketine ve köy hayatına bağlılığı onu kalıcı olarak Van’a getirdi.\n\nKürtçe şarkının yasak olduğu yıllarda düğünlerde söylemeyi sürdürdü ve bu yüzden sık sık kelepçelendi. 1995’te, içinde Şemmamê ve Wî Wî Şemmo’nun da bulunduğu ilk albümünü çıkardı.\n\nSözü ve müziği kendisine ait 100’ü aşkın eseri vardır. Agirê Jiyan “Hey Peda”, Koma Xelikan “Hejine”, Beşir Kaya “Ax Lê Dinê” eserlerini seslendirdi. İbrahim Tatlıses’in de okuduğu Şemmamê’nin sözü ve müziğinin kendisine ait olduğunu belirtir.\n\nÇocukken Şivan Perwer kasetlerinden etkilendi, ancak taklitten uzak durup kendi sesi ve tarzıyla anılmayı seçti. Dengbêjlik geleneğinin yaşatılmasını ve halklar arasında barışı ve kardeşliği önemser. Sanatçıyı halkın var ettiğine inanır ve çağrıldığı her düğüne gitmeye çalışır.", "Hozan Remzi di sala 1970an de li gundê Atez (Öncüler) ê Elbakê ya Wanê, di malbateke bi 14 xwişk û birayan de ji dayik bû. Dibistana seretayî li gundê xwe, ya navîn li Elbakê xwend û gelek salan şivantî kir. Eleqeya wî ya muzîkê di dibistana navîn de, bi stranên ku li mala tendûrê digotin dest pê kir. Gava dengê wî hat nasîn, ew vexwendî dawet û rojên taybet bû.\n\nDi 15 saliya xwe de çû Stenbolê. Piştî rojên dijwar, ku li parka Sultanahmetê radiza, li otêlekê dest bi kar kir û bi axaftina bi tûrîstan re hînî Îngilîzî bû. Piştî 4-5 salan vegeriya Wanê û zewicî. Demeke din bi malbata xwe li Stenbolê ma, lê hezkirina welat û jiyana gund ew bi temamî anî Wanê.\n\nDi salên qedexeya Kurdî de li dawetan stran got û ji ber vê gelek caran hat kelepçekirin. Di 1995an de albûma xwe ya yekem derxist, ku Şemmamê û Wî Wî Şemmo jî tê de ne.\n\nZêdetirî 100 berhemên wî hene ku gotin û muzîka wan yên wî ne. Agirê Jiyan “Hey Peda”, Koma Xelikan “Hejine” û Beşir Kaya “Ax Lê Dinê” gotine. Dibêje ku gotin û muzîka Şemmamê, ku Îbrahîm Tatlises jî gotiye, yên wî ne.\n\nDi zaroktiyê de ji kasetên Şivan Perwer bandor girt, lê xwe ji teqlîdê dûr xist û xwest bi deng û şêweyê xwe bê nasîn. Girîngiyê dide parastina dengbêjiyê, aştî û biratiya gelan. Bawer dike ku hunermend bi gel heye û hewl dide biçe her dawetê.", "Hozan Remzi was born in 1970 in the village of Öncüler (Atez), Başkale, Van, into a family of 14 children. He attended primary school in his village and boarding school in Başkale, and worked for many years as a shepherd. His interest in music began in his school years, singing in the tandoor house. As his voice became known, he was invited to weddings and special occasions.\n\nAt 15 he went to Istanbul. After hard times, including nights spent in Sultanahmet Park, he found work at a hotel and learned English by talking with tourists. Four or five years later he returned to Van and married. He lived in Istanbul again with his family for a while, but his love of home and village life brought him back to Van for good.\n\nIn the years when Kurdish songs were banned, he kept singing at weddings and was often handcuffed for it. In 1995 he released his first album, including Şemmamê and Wî Wî Şemmo.\n\nHe has written the words and music of more than 100 works. Agirê Jiyan recorded “Hey Peda”, Koma Xelikan “Hejine” and Beşir Kaya “Ax Lê Dinê”. He states that the words and music of Şemmamê, also sung by İbrahim Tatlıses, are his own.\n\nAs a child he was inspired by Şivan Perwer’s cassettes, but he rejected imitation and chose to be known for his own voice and style. He values keeping the dengbêj tradition alive, as well as peace and brotherhood between peoples. He believes an artist exists because of the people, and tries to attend every wedding he is invited to."],
+music:["Müziklerini dinle","Li stranan guhdarî bike","Listen to the music"],
+ask:["Düğün tarihinizi sorun","Dîroka daweta xwe bipirsin","Ask about your wedding date"],
+askp:["Tarihi seçip mesaj gönderin. Hozan Remzi o gün boş mu bakıp size cevap verecek.","Dîrokê hilbijêrin û peyamê bişînin. Hozan Remzi dê li wê rojê binêre û bersiva we bide.","Pick a date and send a message. Hozan Remzi will check that day and reply."],
+rname:["Adınız soyadınız","Nav û paşnavê we","Your name"],
+rtel:["Telefon numaranız","Hejmara telefona we","Your phone"],
+date:["Düğün tarihi","Dîroka dawetê","Wedding date"],
+wa:["WhatsApp’tan sor","Bi WhatsAppê bipirse","Ask on WhatsApp"],
+sms:["SMS gönder","SMS bişîne","Send SMS"],
+text:["Merhaba Hozan Remzi, {d} tarihinde {c} şehrinde düğünümüz var. O gün müsait misiniz?","Silav Hozan Remzi, di {d} de li bajarê {c} daweta me heye. Hûn wê rojê vala ne?","Hello Hozan Remzi, our wedding is on {d} in {c}. Are you available that day?"],
+pick:["Ad, telefon, tarih ve şehir yazın.","Nav, telefon, dîrok û bajêr binivîsin.","Enter your name, phone, date and city."],
+panel:["Hozan Remzi paneli","Panela Hozan Remzi","Hozan Remzi’s panel"],
+pin:["Şifre","Şîfre","Password"],
+login:["Giriş yap","Têkeve","Log in"],logout:["Çıkış yap","Derkeve","Log out"],
+bad:["Şifre yanlış.","Şîfre çewt e.","Wrong password."],
+badm:["E-posta veya şifre yanlış.","E-name an şîfre çewt e.","Wrong email or password."],
+nodb:["Veritabanına bağlanılamadı.","Girêdana bi databasê re çênebû.","Could not reach the database."],
+start:["Düğün başlangıç tarihi","Dîroka destpêka dawetê","Wedding start date"],
+end:["Bitiş tarihi (tek günse boş bırakın)","Dîroka dawiyê (ger rojek be vala bihêlin)","End date (leave empty for one day)"],
+who:["Düğün sahibi / yer","Xwediyê dawetê / cih","Client / place"],
+fee:["Anlaşılan ücret (₺)","Heqê lihevkirî (₺)","Agreed fee (₺)"],
+dep:["Alınan kapora (₺)","Pêşekiya wergirtî (₺)","Deposit received (₺)"],
+rest:["Düğünden sonra alınacak","Piştî dawetê tê wergirtin","To collect after the wedding"],
+save:["Düğünü kaydet","Dawetê tomar bike","Save wedding"],
+list:["Düğünlerim","Dawetên min","My weddings"],
+from:["Şu tarihten","Ji dîroka","From"],to:["Şu tarihe","Heta dîroka","To"],
+del:["Sil","Jê bibe","Delete"],sure:["Silmek için tekrar basın","Ji bo jêbirinê dîsa bitikîne","Press again to delete"],
+empty:["Bu aralıkta kayıtlı düğün yok.","Di vê navberê de dawet tune.","No weddings in this range."],
+clash:["Bu tarihlerde zaten düğün kayıtlı.","Di van dîrokan de jixwe dawet heye.","A wedding is already booked on these dates."],
+wrong:["Tarihi veya kaporayı kontrol edin.","Dîrok an pêşekiyê kontrol bikin.","Check the dates or deposit."],
+hits:["En çok dinlenenler","Stranên herî guhdarîkirî","Most played"],
+social:["Sosyal medya","Medyaya civakî","Social media"],
+addh:["Link ekle (herkese görünür)","Lînk zêde bike (her kes dibîne)","Add a link (visible to visitors)"],
+title:["Başlık (şarkı adı veya Instagram gibi)","Sernav (navê stranê an Instagram)","Title (song name or e.g. Instagram)"],
+url:["Link","Lînk","Link"],addb:["Linki ekle","Lînkê zêde bike","Add link"],
+ok:["Tamam.","Temam.","Done."],
+fail:["Eklenemedi. Sitenin sahibi olarak Claude hesabınızla girin ve linki kontrol edin.","Nehat zêdekirin. Bi hesabê xwedî yê Claude têkevin û lînkê kontrol bikin.","Could not add. Sign in to Claude as the site owner and check the link."],
+vids:["Videoları","Vîdyoyên wî","Videos"],
+tabb:["Düğün rezervasyonu","Rezervasyona dawetê","Wedding booking"],
+taba:["Sanatçı ve müzik","Hunermend û muzîk","Artist and music"],
+city:["Düğün ülkesi ve şehri","Welat û bajarê dawetê","Wedding country and city"],
+note:["Ek mesaj (isteğe bağlı)","Peyama zêde (ne mecbûrî ye)","Extra message (optional)"],
+f1:["Van Başkale’de doğdu","Li Elbaka Wanê ji dayik bû","Born in Başkale, Van"],
+f2:["İlk albümü","Albûma yekem","First album"],
+f3:["Kürt halayı ve düğün müziği","Govenda Kurdî û muzîka dawetê","Kurdish halay and wedding music"],
+tabp:["Panel","Panel","Panel"],
+world_h:["Dünyanın her yerinde","Li her derê cîhanê","Performing worldwide"],
+world_p:["Hozan Remzi Türkiye’de ve yurt dışında düğünlere, kına gecelerine, festivallere ve özel programlara katılıyor.","Hozan Remzi li Tirkiyeyê û li derveyî welat beşdarî dawet, şevên hineyê, festîval û bernameyên taybet dibe.","Hozan Remzi performs at weddings, henna nights, festivals and special events in Turkey and abroad."],
+c_tr:["Türkiye","Tirkiye","Turkey"],c_de:["Almanya","Almanya","Germany"],c_fr:["Paris, Fransa","Parîs, Fransa","Paris, France"],c_us:["Amerika","Amerîka","USA"],c_ru:["Rusya","Rûsya","Russia"],c_ir:["İran","Îran","Iran"],c_iq:["Irak","Iraq","Iraq"],c_all:["ve dünyanın her yeri","û hemû cîhan","and everywhere"],
+abroad:["Yurt dışından davet için:","Ji bo vexwendina ji derveyî welat:","Invitations from abroad:"],
+songs_h:["Şarkılar ve albümler","Stran û albûm","Songs and albums"],
+linkadd:["Link ekle: YouTube, Spotify, Deezer, Apple Music, SoundCloud veya başka","Lînk zêde bike","Add a link: YouTube, Spotify, Deezer, Apple Music, SoundCloud or other"],
+ltitle:["Başlık (boş bırakılabilir)","Sernav (ne mecbûrî ye)","Title (optional)"],
+lpos:["Kaçıncı sırada? (boşsa sona eklenir)","Di rêza çendan de?","Position (empty adds to the end)"],
+addl:["Ekle","Zêde bike","Add"],
+legal_h:["Telif hakkı ve gizlilik","Mafên nivîskariyê û nepenî","Copyright and privacy"],
+legal1:["“Hozan Remzi” adı, fotoğrafları, eserleri ve bu sitenin içeriği hak sahiplerine aittir. Yazılı izin olmadan kopyalanamaz, çoğaltılamaz veya ticari amaçla kullanılamaz.","Navê “Hozan Remzi”, wêne, berhem û naveroka vê malperê yên xwediyên mafan in. Bê destûra nivîskî nayên kopîkirin an bi armanca bazirganî nayên bikaranîn.","The name “Hozan Remzi”, photographs, works and content of this site belong to their rights holders. No copying, reproduction or commercial use without written permission."],
+legal2:["Videolar ve şarkılar YouTube, Spotify, Deezer, Apple Music gibi platformların oynatıcılarıyla gösterilir; bu içeriklerin hakları ilgili sahiplerine aittir. Hak talebiniz varsa aşağıdaki telefondan bize ulaşın.","Vîdyo û stran bi lîstikvanên platforman têne nîşandan; maf yên xwediyên wan in. Ji bo daxwazên mafan bi telefonê bi me re têkilî daynin.","Videos and songs are shown through the players of platforms such as YouTube, Spotify, Deezer and Apple Music; rights belong to their owners. For rights requests, call the number below."],
+legal3:["Gizlilik: Formu gönderdiğinizde adınız, telefonunuz, tarih, şehir ve notunuz rezervasyon takibi için saklanır. Silinmesini isteyebilirsiniz.","Nepenî: Gava hûn formê dişînin, nav, telefon, dîrok, bajar û nota we ji bo şopandina rezervasyonê têne parastin. Hûn dikarin jêbirina wan bixwazin.","Privacy: when you send the form, your name, phone, date, city and note are stored to manage the booking. You can ask for deletion."],
+copy:["© 2026 Hozan Remzi. Tüm hakları saklıdır.","© 2026 Hozan Remzi. Hemû maf parastî ne.","© 2026 Hozan Remzi. All rights reserved."],
+radio:["Radyo ve videolar","Radyo û vîdyo","Radio & videos"],
+start_r:["▶ Radyoyu başlat","▶ Radyoyê veke","▶ Start radio"],
+stop_r:["■ Durdur","■ Rawestîne","■ Stop"],
+prev:["⏮ Önceki","⏮ Berê","⏮ Previous"],next:["Sonraki ⏭","Paşê ⏭","Next ⏭"],
+media:["Şarkılar ve videolar","Stran û vîdyo","Songs and videos"],
+ytadd:["YouTube linkleri (her satıra bir tane)","Lînkên YouTube (her rêzê yek)","YouTube links (one per line)"],
+addv:["Videoları ekle","Vîdyoyan zêde bike","Add videos"],
+mp3add:["Şarkı dosyası (MP3): telefon kilitliyken de çalar","Pelê stranê (MP3)","Song file (MP3): plays with the phone locked"],
+upload:["Şarkıları yükle","Stranan bar bike","Upload songs"],
+wait:["Lütfen bekleyin…","Ji kerema xwe li bendê bin…","Please wait…"],
+locked:["Telefon kilitliyken de çalmaya devam eder.","Dema telefon girtî be jî lêdide.","Keeps playing with the phone locked."],
+ytonly:["YouTube videoları ekran açıkken çalar.","Vîdyoyên YouTube dema ekran vekirî be lêdidin.","YouTube videos play while the screen is on."],
+seth:["Ayarlar","Mîheng","Settings"],
+num:["WhatsApp ve telefon numarası (Türkiye)","Hejmara WhatsApp û telefonê (Tirkiye)","WhatsApp and phone number (Turkey)"],
+intl:["Yurt dışı WhatsApp numarası (ülke koduyla)","Hejmara WhatsApp a derveyî welat","International WhatsApp number (with country code)"],
+setsave:["Ayarları kaydet","Mîhengan tomar bike","Save settings"],
+badset:["Kontrol edin: numaralar ülke koduyla, linkler https:// ile olmalı.","Hejmar û lînkan kontrol bikin.","Check numbers and links (https://)."],
+numb:["Numarayı kaydet","Hejmarê tomar bike","Save number"],
+ctel:["Müşteri telefonu","Telefona xerîdar","Client phone"],
+cal:["Hatırlatmaya aktar","Li salnameyê zêde bike","Add to calendar"],
+remt:["Yarın düğün var","Sibê dawet heye","Wedding tomorrow"],
+wed:["Düğün","Dawet","Wedding"],
+file:["Takvim dosyası indir","Pelê salnameyê daxe","Download calendar file"],
+done:["Kaydedildi:","Hat tomarkirin:","Saved:"],
+nosave:["Bu tarayıcıda kayıt yapılamadı.","Di vê gerokê de nehat tomarkirin.","Could not save in this browser."]
+};
+const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+let L=get('chosen')?+get('lang'):1,jobs=[];try{jobs=JSON.parse(get('jobs'))||[]}catch(e){}
+const t=k=>T[k][L],tl=n=>n.toLocaleString('tr-TR')+' ₺',day=s=>s.split('-').reverse().join('.');
+let PHONE='905323328778',col=null;
+const ready=()=>$('d').value&&$('city').value.trim()&&$('rname').value.trim()&&$('rtel').value.replace(/\D/g,'').length>=10;
+let sent='';function keep(){const C=window.SUPABASE||{},b=JSON.stringify({name:$('rname').value.trim(),tel:$('rtel').value.trim(),d:$('d').value,city:$('city').value.trim(),note:$('note').value.trim()});if(!C.url||b===sent)return;sent=b;fetch(C.url+'/rest/v1/requests',{method:'POST',keepalive:true,headers:{apikey:C.key,'Content-Type':'application/json'},body:b}).catch(()=>{sent=''})}
+function links(){if(!ready()){$('wa').removeAttribute('href');$('sms').removeAttribute('href');return}
+const x=$('note').value.trim(),m=encodeURIComponent(t('text').replace('{d}',()=>day($('d').value)).replace('{c}',()=>$('city').value.trim())+(x?'\n'+x:''));
+$('wa').href='https://wa.me/'+PHONE+'?text='+m;$('sms').href='sms:+'+PHONE+'?body='+m}
+['wa','sms'].forEach(i=>$(i).onclick=e=>{if(!ready()){e.preventDefault();alertDate()}else keep()});
+function alertDate(){$(['rname','rtel','d','city'].find(i=>!$(i).value.trim())||'rtel').focus();document.querySelector('[data-t=askp]').textContent=t('pick')}
+function lang(n){L=n;set('lang',n);document.documentElement.lang=['tr','ku','en'][n];
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===n));
+links()}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lang(+b.dataset.l));
+$('rname').oninput=$('rtel').oninput=$('d').oninput=$('city').oninput=$('note').oninput=links;
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{document.body.dataset.tab=b.dataset.tab;document.querySelectorAll('nav [data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b))});lang(L);
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{lang(+b.dataset.pick);set('chosen','1');$('pick').close()});
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>set('chosen','1')));
+if(!get('chosen'))$('pick').showModal();
+</script>
+<script src="config.js"></script>
+<script>
+function showPhone(n){PHONE=n;const v=n.startsWith('90')?'0'+n.slice(2):'+'+n;document.querySelectorAll('.tel').forEach(e=>{e.textContent=v;if(e.href)e.href='tel:+'+n});links()}
+const SOC={instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',youtube:'YouTube'};
+function showSite(s){const num=v=>/^\d{10,15}$/.test(v||'')?v:'',p=num(s.phone)||'905323328778',w=num(s.intl)||p;
+showPhone(p);$('waw').href='https://wa.me/'+w;$('waw').textContent='WhatsApp +'+w;
+const g=$('socials');g.textContent='';for(const k in SOC){if(!/^https:\/\//.test(s[k]||''))continue;const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=s[k];a.textContent=SOC[k];g.append(a)}}
+(()=>{const C=window.SUPABASE||{};if(!C.url)return;fetch(C.url+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{const s=x[0]&&x[0].data;if(!s)return;showSite(s);if(s.title)document.title=s.title;
+for(const[n,v]of[['description',s.desc],['keywords',s.keys],['google-site-verification',s.gverify]]){if(!v)continue;let m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement('meta');m.name=n;document.head.append(m)}m.content=v}}).catch(()=>{})})();
+</script>
+<script>
+if(location.hash==='#65')location.replace('65/');
+</script>
+<script>
+(()=>{const C=window.SUPABASE||{},base=(C.url||'').replace(/\/+$/,'');
+const FALLBACK=[{"kind": "link", "src": "https://open.spotify.com/artist/1lTFuZLMLEt42dsMWrfEjT", "title": "Spotify · Hozan Remzi"}, {"kind": "link", "src": "https://www.deezer.com/artist/1666339", "title": "Deezer · Hozan Remzi"}, {"kind": "link", "src": "https://music.apple.com/tr/artist/hozan-remzi/489305314", "title": "Apple Music · Hozan Remzi"}];
+let all=FALLBACK,queue=[],i=0,on=false,yt=null,ready=false,adm=null,fails=0;
+const au=$('au'),box=$('radio');
+const audioMode=()=>queue.length&&queue[0].kind==='mp3';
+function label(){const b=$('play');b.dataset.t=on?'stop_r':'start_r';b.textContent=t(b.dataset.t);box.classList.toggle('on',on)}
+function show(){const x=queue[i];$('now').textContent=x?x.title:'';box.classList.toggle('yt',!!x&&x.kind==='yt');
+const h=$('hint');h.dataset.t=x&&x.kind==='yt'?'ytonly':'locked';h.textContent=t(h.dataset.t);
+document.querySelectorAll('#tracks button').forEach(b=>b.setAttribute('aria-current',!!x&&b.dataset.src===x.src))}
+function halt(){au.pause();if(ready)yt.pauseVideo()}
+function play(){const x=queue[i];if(!x)return;on=true;label();show();
+if(x.kind==='mp3'){if(ready)yt.pauseVideo();if(au.dataset.src!==x.src){au.dataset.src=x.src;au.src=x.src}
+au.play().catch(()=>{on=false;label()});
+if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:x.title,artist:'Hozan Remzi',artwork:[{src:new URL('kapak.jpg',location.href).href}]})}}
+else{au.pause();if(ready){yt.getVideoData&&yt.getVideoData().video_id===x.src?yt.playVideo():yt.loadVideoById(x.src)}else api_()}}
+function stop(){on=false;label();halt()}
+function step(n){if(!queue.length)return;i=(i+n+queue.length)%queue.length;play()}
+function api_(){if($('ytapi'))return;window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{videoId:(queue[i]&&queue[i].kind==='yt'?queue[i]:all.find(v=>v.kind==='yt')||{}).src,playerVars:{playsinline:1,rel:0},events:{
+onReady:()=>{ready=true;if(on&&queue[i].kind==='yt')yt.loadVideoById(queue[i].src)},
+onStateChange:e=>{if(e.data===0)step(1);if(e.data===1){fails=0;if(queue[i]&&queue[i].kind==='yt'){on=true;label()}}},
+onError:()=>{if(on&&++fails<queue.length)step(1)}}})};
+const sc=document.createElement('script');sc.id='ytapi';sc.src='https://www.youtube.com/iframe_api';document.head.append(sc)}
+au.onended=()=>step(1);au.onerror=()=>{if(on&&++fails<queue.length)step(1)};au.onplaying=()=>{fails=0;on=true;label()};
+if('mediaSession'in navigator){const m=navigator.mediaSession;for(const[k,f]of[['play',play],['pause',stop],['stop',stop],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)]])try{m.setActionHandler(k,f)}catch(e){}}
+$('play').onclick=()=>on?stop():play();$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+function embed(u){let x;try{x=new URL(u)}catch(e){return null}if(x.protocol!=='https:')return null;const h=x.hostname.replace(/^www\./,''),p=x.pathname;let m;
+if(h==='open.spotify.com'&&(m=p.match(/(artist|album|track|playlist|episode|show)\/([A-Za-z0-9]+)/)))return['https://open.spotify.com/embed/'+m[1]+'/'+m[2],m[1]==='track'?152:352];
+if(h==='deezer.com'&&(m=p.match(/(artist|album|track|playlist)\/(\d+)/)))return['https://widget.deezer.com/widget/dark/'+m[1]+'/'+m[2]+(m[1]==='artist'?'/top_tracks':''),352];
+if(h==='music.apple.com'&&/\/(album|playlist|song)\//.test(p))return['https://embed.music.apple.com'+p+x.search,450];
+if(h==='soundcloud.com')return['https://w.soundcloud.com/player/?url='+encodeURIComponent(u),300];
+if((h==='youtube.com'||h==='music.youtube.com')&&p==='/playlist'&&/^[\w-]+$/.test(x.searchParams.get('list')||''))return['https://www.youtube-nocookie.com/embed/videoseries?list='+x.searchParams.get('list'),220];
+return null}
+let drawn='';
+function platforms(){const L_=all.filter(x=>x.kind==='link'&&/^https:\/\//.test(x.src)),key=JSON.stringify(L_.map(x=>[x.src,x.title]));$('platforms').hidden=!L_.length;if(key===drawn)return;drawn=key;const g=$('plist');g.textContent='';
+L_.forEach(x=>{const h=document.createElement('h3');h.textContent=x.title;const e=embed(x.src);
+const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=x.src;a.textContent=x.title+' ↗';
+if(e){const f=document.createElement('iframe');f.src=e[0];f.height=e[1];f.title=x.title;f.loading='lazy';f.allow='encrypted-media; fullscreen';g.append(h,f,a)}else g.append(a)})}
+function render(){const mp=all.filter(x=>x.kind==='mp3'),v=all.filter(x=>x.kind==='yt');
+const cur=queue[i];queue=mp.length?mp:v;i=Math.max(0,queue.findIndex(x=>cur&&x.src===cur.src));
+const g=$('tracks');g.textContent='';
+all.filter(x=>x.kind!=='link').forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.src=x.src;
+if(x.kind==='yt'){const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='https://i.ytimg.com/vi/'+x.src+'/mqdefault.jpg';b.append(im)}
+b.append((x.kind==='mp3'?'♫ ':'')+x.title);
+b.onclick=()=>{queue=x.kind==='mp3'?mp:v;i=queue.indexOf(x);play();box.scrollIntoView()};g.append(b)});
+platforms();show();if(v.length&&!mp.length)api_()}
+const rows=async()=>{const r=await fetch(base+'/rest/v1/tracks?select=id,kind,src,title,pos&order=pos,id',{headers:{apikey:C.key}});if(!r.ok)throw 0;return r.json()};
+async function load(){if(base&&C.key){try{all=await rows()}catch(e){}}render()}
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',label));
+function auto(){if(document.body.dataset.tab!=='adm'&&!on&&queue.length)play()}
+document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{label();auto()}));
+addEventListener('hashchange',()=>{if(document.body.dataset.tab==='adm')stop()});
+label();load().then(()=>{if(!$('pick').open)auto()});
+})();
+</script>
+</body>
+</html>
