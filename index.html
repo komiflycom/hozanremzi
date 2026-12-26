@@ -105,7 +105,7 @@ body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;posit
 </section>
 <section id="world"><h2 data-t="world_h"></h2><p data-t="world_p"></p>
 <ul class="tags"><li data-t="c_tr"></li><li data-t="c_de"></li><li>Frankfurt</li><li data-t="c_fr"></li><li data-t="c_us"></li><li data-t="c_ru"></li><li data-t="c_ir"></li><li data-t="c_iq"></li><li data-t="c_all"></li></ul>
-<p><span data-t="abroad"></span> <a class="b p" id="waw" href="https://wa.me/905323328778" target="_blank" rel="noopener">WhatsApp +90 532 332 87 78</a></p></section>
+<p><span data-t="abroad"></span> <a class="b p" id="waw" href="https://wa.me/33753441762" target="_blank" rel="noopener">WhatsApp +33 753 44 17 62</a> <a class="b p" id="waw2" href="https://wa.me/905323328778" target="_blank" rel="noopener">WhatsApp +90 532 332 87 78</a></p></section>
 <section id="platforms"><h2 data-t="songs_h"></h2><div id="plist"></div></section>
 <section id="tarih"><h2 data-t="ask"></h2>
 <p data-t="askp"></p>
@@ -245,8 +245,8 @@ if(!get('chosen'))$('pick').showModal();
 <script>
 function showPhone(n){PHONE=n;const v=n.startsWith('90')?'0'+n.slice(2):'+'+n;document.querySelectorAll('.tel').forEach(e=>{e.textContent=v;if(e.href)e.href='tel:+'+n});links()}
 const SOC={instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',youtube:'YouTube'};
-function showSite(s){const num=v=>/^\d{10,15}$/.test(v||'')?v:'',p=num(s.phone)||'905323328778',w=num(s.intl)||p;
-showPhone(p);$('waw').href='https://wa.me/'+w;$('waw').textContent='WhatsApp +'+w;
+function showSite(s){const num=v=>/^\d{10,15}$/.test(v||'')?v:'',p=num(s.phone)||'905323328778',w=num(s.intl)||'33753441762';
+showPhone(p);$('waw').href='https://wa.me/'+w;$('waw').textContent='WhatsApp '+(w==='33753441762'?'+33 753 44 17 62':'+'+w);$('waw2').href='https://wa.me/'+p;$('waw2').textContent='WhatsApp '+(p==='905323328778'?'+90 532 332 87 78':'+'+p);
 const g=$('socials');g.textContent='';for(const k in SOC){if(!/^https:\/\//.test(s[k]||''))continue;const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=s[k];a.textContent=SOC[k];g.append(a)}}
 (()=>{const C=window.SUPABASE||{};if(!C.url)return;fetch(C.url+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{const s=x[0]&&x[0].data;if(!s)return;showSite(s);if(s.title)document.title=s.title;
 for(const[n,v]of[['description',s.desc],['keywords',s.keys],['google-site-verification',s.gverify]]){if(!v)continue;let m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement('meta');m.name=n;document.head.append(m)}m.content=v}}).catch(()=>{})})();
