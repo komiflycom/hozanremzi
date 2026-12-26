@@ -50,8 +50,11 @@ run(async()=>{need(editing?await db('jobs?id=eq.'+editing,'PATCH',j):await db('j
 if(fromReq)need(await db('requests?id=eq.'+fromReq,'PATCH',{status:'tutuldu'}));f.reset();if(bad)alert('Düğün kaydedildi ama sohbet yüklenemedi. Düğünün Sohbet butonundan tekrar ekleyin.')})};
 function view(v){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
-const move=(k,d)=>run(async()=>{const l=[...trs];if(!l[k+d])return;[l[k],l[k+d]]=[l[k+d],l[k]];for(const[i,x]of l.entries())if(x.pos!==i+1)need(await db('tracks?id=eq.'+x.id,'PATCH',{pos:i+1}))});
-const top1=k=>run(async()=>{const l=[...trs];if(!k)return;l.unshift(...l.splice(k,1));for(const[i,x]of l.entries())if(x.pos!==i+1)need(await db('tracks?id=eq.'+x.id,'PATCH',{pos:i+1}))});
+let saving=Promise.resolve();
+const reorder=l=>{const changed=[];l.forEach((x,i)=>{if(x.pos!==i+1){x.pos=i+1;changed.push([x.id,i+1])}});if(!changed.length)return;trs=l;draw();say('Kaydediliyor…');
+saving=saving.then(()=>Promise.all(changed.map(([id,pos])=>db('tracks?id=eq.'+id,'PATCH',{pos}).then(need)))).then(()=>say('Tamam'),async e=>{await load();say(e.message)})};
+const move=(k,d)=>{const l=[...trs];if(!l[k+d])return;[l[k],l[k+d]]=[l[k+d],l[k]];reorder(l)};
+const top1=k=>{const l=[...trs];l.unshift(...l.splice(k,1));reorder(l)};
 function pick(j){const l=el('label'),c=el('input','',{type:'checkbox',checked:!opt(j).off});c.style.width='auto';c.onchange=()=>setOpt(j.id,{off:!c.checked});l.append(c,' Toplu hatırlatmaya dahil');return l}
 $('bulk').onclick=()=>{const all=jobs.filter(j=>j.e>=today()&&!opt(j).off),list=all.filter(future),n=all.length-list.length;
 if(!list.length)return say(n?late:'Eklenecek düğün yok.');ics(list,'dugun-hatirlatmalari.ics');say(list.length+' düğün takvim dosyasına eklendi'+(n?', '+n+' tanesinin zamanı geçmiş.':'.'))};
