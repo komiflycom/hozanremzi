@@ -18,7 +18,8 @@ function el(tag,text,props){const e=document.createElement(tag);if(text)e.textCo
 function btn(t,f){return el('button',t,{type:'button',onclick:f})}
 function del(f){const b=btn('Sil',()=>{if(!b.armed){b.armed=1;b.textContent='Emin misiniz?';return}run(f)});return b}
 function card(box,text,...kids){const c=el('div','',{className:'c'}),d=el('div',text);d.style.whiteSpace='pre-line';c.append(d,...kids);$(box).append(c)}
-const day=s=>s?s.split('-').reverse().join('.'):'',tl=n=>Number(n).toLocaleString('tr-TR')+' ₺',today=()=>new Date().toLocaleDateString('sv-SE');
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const day=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return d+' '+AY[m-1]+' ('+m+') '+y},tl=n=>Number(n).toLocaleString('tr-TR')+' ₺',today=()=>new Date().toLocaleDateString('sv-SE');
 const ymd=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10).replace(/-/g,'')};
 const info=j=>[day(j.s),j.n,j.tel,'Kalan: '+tl(j.fee-j.dep)].filter(Boolean).join('\n');
 // Hatırlatma ayarları (gün, saat, toplu listede mi) bu cihazda saklanır
@@ -37,14 +38,16 @@ function iphone(j){if(!future(j))return say(late);ics([j],'dugun-'+j.s+'.ics')}
 function save(blob,name){const a=el('a','',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove()}
 function android(j){if(!future(j))return say(late);const w=when(j),at=w.date+'T'+w.time,end=new Date(Date.UTC(+w.date.slice(0,4),w.date.slice(4,6)-1,+w.date.slice(6),+w.time.slice(0,2)+1,+w.time.slice(2,4))).toISOString().replace(/[-:]|\.\d+Z/g,'');
 window.open('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:title(j),dates:at+'/'+end,ctz:'Europe/Istanbul',details:info(j)}),'_blank','noopener')}
-function fill(j){const f=$('jf');f.reset();for(const k of['s','e','n','tel','fee','dep'])if(j[k]!=null)f[k].value=j[k];if(j.id){f.rd.value=opt(j).d;f.rt.value=opt(j).t}}
-$('jf').onreset=()=>{editing=fromReq=null;$('jh').textContent='Yeni düğün'};
+function fill(j){const f=$('jf');f.reset();for(const k of['s','e','n','tel','fee','dep'])if(j[k]!=null)f[k].value=j[k];if(j.s){f.e.value=j.e||j.s;f.s.dataset.p=j.s}if(j.id){f.rd.value=opt(j).d;f.rt.value=opt(j).t}}
+$('jf').s.onchange=ev=>{const s=ev.target,e=$('jf').e;if(!e.value||e.value===s.dataset.p||e.value<s.value)e.value=s.value;s.dataset.p=s.value};
+$('jf').onreset=()=>{$('jf').s.dataset.p='';editing=fromReq=null;$('jh').textContent='Yeni düğün'};
 $('jf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,j={s:f.s.value,e:f.e.value||f.s.value,n:f.n.value,tel:f.tel.value,fee:+f.fee.value,dep:+f.dep.value};
+if(!j.s)return say('Tarih seçin: gün, ay ve yıl.');
 if(j.e<j.s||j.dep>j.fee)return say('Tarihi veya kaporayı kontrol edin.');
 if(jobs.some(k=>k.id!==editing&&k.s<=j.e&&k.e>=j.s))return say('Bu tarihte zaten düğün var.');
-const o={d:+f.rd.value,t:f.rt.value},id=editing||'j'+Date.now();
-run(async()=>{need(editing?await db('jobs?id=eq.'+editing,'PATCH',j):await db('jobs','POST',{id,...j}));setOpt(id,o);
-if(fromReq)need(await db('requests?id=eq.'+fromReq,'PATCH',{status:'tutuldu'}));f.reset()})};
+const o={d:+f.rd.value,t:f.rt.value},files=[...f.chat.files],id=editing||'j'+Date.now();
+run(async()=>{need(editing?await db('jobs?id=eq.'+editing,'PATCH',j):await db('jobs','POST',{id,...j}));setOpt(id,o);let bad='';if(files.length)try{await upload(id,files)}catch(e){bad=e.message}
+if(fromReq)need(await db('requests?id=eq.'+fromReq,'PATCH',{status:'tutuldu'}));f.reset();if(bad)alert('Düğün kaydedildi ama sohbet yüklenemedi. Düğünün Sohbet butonundan tekrar ekleyin.')})};
 function view(v){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
 const move=(k,d)=>run(async()=>{const l=[...trs];if(!l[k+d])return;[l[k],l[k+d]]=[l[k+d],l[k]];for(const[i,x]of l.entries())if(x.pos!==i+1)need(await db('tracks?id=eq.'+x.id,'PATCH',{pos:i+1}))});
@@ -103,3 +106,47 @@ const drawBase=draw;draw=function(){drawBase();trs.forEach((x,k)=>{const c=$('tr
 // Sayfa açılınca kayıtlı oturum varsa şifre sormadan gir
 if(saved()){$('login').hidden=true;say('Giriş yapılıyor…');
 renew().then(enter).then(()=>say('')).catch(e=>{const bad=[400,401,403].includes(e.status);if(bad)keep(null);$('login').hidden=false;say(bad?'Oturum süresi dolmuş, tekrar giriş yapın.':'Bağlanılamadı, sayfayı yenileyin.')})}
+
+// Sohbet yedekleri: gizli depoda, chats/<kullanıcı>/<düğün>/ altında
+const folder=id=>S.user.id+'/'+id+'/';
+async function upload(id,files){for(const [k,f] of files.entries()){const ext=(f.name.match(/\.\w{1,5}$/)||[''])[0].toLowerCase();
+const stem=f.name.slice(0,f.name.length-ext.length).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^\w.-]+/g,'_').slice(0,60);
+await call('/storage/v1/object/chats/'+folder(id)+Date.now()+k+'-'+stem+ext,'POST',f,{'Content-Type':f.type||'application/octet-stream'})}}
+async function blobOf(path,again=true){const r=await fetch(C.url+'/storage/v1/object/authenticated/chats/'+path,{cache:'no-store',headers:{apikey:C.key,Authorization:'Bearer '+S.access_token}});
+if(!r.ok){if(again){await renew();return blobOf(path,false)}throw Error('Dosya açılamadı.')}return r.blob()}
+// WhatsApp .zip içinden sohbet metnini okur
+async function zipText(blob){const b=await blob.arrayBuffer(),v=new DataView(b);let e=b.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+if(e<0)return null;let p=v.getUint32(e+16,true);for(let n=v.getUint16(e+10,true);n>0;n--){const m=v.getUint16(p+10,true),size=v.getUint32(p+20,true),len=v.getUint16(p+28,true),at=v.getUint32(p+42,true);
+if(new TextDecoder().decode(new Uint8Array(b,p+46,len)).endsWith('.txt')){const data=blob.slice(at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true)).slice(0,size);
+return m?new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():data.text()}
+p+=46+len+v.getUint16(p+30,true)+v.getUint16(p+32,true)}return null}
+async function show(path,box){box.textContent='Açılıyor…';try{const blob=await blobOf(path),name=path.split('/').pop();
+const text=/\.txt$/i.test(name)?await blob.text():/\.zip$/i.test(name)?await zipText(blob):null;
+box.textContent='';box.append(btn('⬇ Telefona indir',()=>save(blob,name)));
+if(text!==null){const d=el('div',text);d.style.cssText='white-space:pre-wrap;max-height:60vh;overflow:auto;margin-top:8px';box.append(d)}
+else if(/\.(jpe?g|png|webp|gif|heic)$/i.test(name))box.append(el('img','',{src:URL.createObjectURL(blob),alt:name}))}catch(e){box.textContent='Açılamadı: '+e.message}}
+async function chats(j,box){box.textContent='Yükleniyor…';try{const list=await call('/storage/v1/object/list/chats','POST',{prefix:folder(j.id),limit:100});
+box.textContent=list.length?'':'Henüz sohbet eklenmedi.';
+for(const x of list){const row=el('div'),out=el('div'),path=folder(j.id)+x.name;
+const rm=btn('Sil',async()=>{if(!rm.armed){rm.armed=1;rm.textContent='Kanıt silinecek, emin misiniz?';return}try{await call('/storage/v1/object/chats/'+path,'DELETE');chats(j,box)}catch(e){say(e.message)}});
+row.append(el('div',x.name.replace(/^\d+-/,'')+' ('+day((x.created_at||'').slice(0,10))+')'),btn('Oku',()=>show(path,out)),rm,out);box.append(row)}
+const add=el('input','',{type:'file',multiple:true,accept:$('jf').chat.accept}),l=el('label','Sohbet yedeği ekle');l.append(add);
+add.onchange=async()=>{say('Yükleniyor…');try{await upload(j.id,[...add.files]);say('Eklendi');chats(j,box)}catch(e){say(e.message)}};box.append(l)}
+catch(e){box.textContent='Sohbet bölümü açılamadı. sohbet.sql çalıştırıldı mı?'}}
+const drawJobs=draw;draw=function(){drawJobs();jobs.forEach((j,k)=>{const c=$('jobs').children[k],box=el('div'),tel=(j.tel||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'90');
+if(tel)c.append(el('a','WhatsApp',{className:'b',target:'_blank',rel:'noopener',href:'https://wa.me/'+(tel.length===10&&tel[0]==='5'?'90':'')+tel}));
+c.append(btn('💬 Sohbet yedeği',()=>chats(j,box)),box)})};
+
+// Tarih seçimi: ay adının yanında numarası yazar, örn. Eylül (9)
+const two=n=>String(n).padStart(2,'0'),opts=(s,first,list)=>{s.textContent='';s.append(new Option(first,''),...list.map(([v,t])=>new Option(t,v)))};
+function picker(box,input){const[d,m,y]=['Gün','Ay','Yıl'].map(t=>{const s=el('select');s.setAttribute('aria-label',t);$(box).append(s);return s});
+const now=new Date().getFullYear(),years=[...Array(8)].map((_,i)=>[now-2+i,now-2+i]);
+const days=()=>{const v=+d.value,n=new Date(+y.value||2028,+m.value||1,0).getDate();opts(d,'Gün',[...Array(n)].map((_,i)=>[i+1,i+1]));if(v)d.value=Math.min(v,n)};
+opts(m,'Ay',AY.map((a,i)=>[i+1,a+' ('+(i+1)+')']));opts(y,'Yıl',years);days();
+const set=()=>{days();if(d.value&&m.value&&!y.value)y.value=new Date(now,m.value-1,+d.value,23,59)<new Date()?now+1:now;
+input.value=d.value&&m.value&&y.value?y.value+'-'+two(m.value)+'-'+two(d.value):'';input.dispatchEvent(new Event('change'))};
+d.onchange=m.onchange=y.onchange=set;
+return()=>{const[a,b,c]=input.value?input.value.split('-').map(Number):['','',''];if(a&&![...y.options].some(o=>+o.value===a))y.add(new Option(a,a));y.value=a;m.value=b;days();d.value=c}}
+const showS=picker('ds',$('jf').s),showE=picker('de',$('jf').e);
+$('jf').s.addEventListener('change',showE);
+$('jf').addEventListener('reset',()=>setTimeout(()=>{showS();showE()}));
