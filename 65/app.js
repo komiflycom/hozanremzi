@@ -66,3 +66,14 @@ $('npb').onclick=async()=>{if($('np').value.length<8)return say('En az 8 karakte
 $('login').onsubmit=async ev=>{ev.preventDefault();try{S=await auth('password',{email:$('mail').value.trim(),password:$('pw').value});
 site=((await db('site?select=data&id=eq.1'))[0]||{}).data||{};for(const k in F)$('s_'+k).value=site[k]||'';await load();$('pw').value='';$('login').hidden=true;$('app').hidden=false;view('req')}catch(e){say(e.message)}};
 $('out').onclick=()=>location.reload();
+function preview(x){
+if(x.kind==='mp3')return el('audio','',{controls:true,preload:'none',src:x.src});
+const frame=(src,h)=>{const f=el('iframe','',{src,loading:'lazy',allow:'autoplay; encrypted-media; fullscreen'});f.style.height=h;return f};
+if(x.kind==='yt'){const b=el('button','',{type:'button',className:'thumb',title:'Oynat'});b.append(el('img','',{src:'https://i.ytimg.com/vi/'+x.src+'/hqdefault.jpg',alt:x.title,loading:'lazy'}),el('span','▶'));b.onclick=()=>b.replaceWith(frame('https://www.youtube-nocookie.com/embed/'+x.src+'?autoplay=1','200px'));return b}
+let u;try{u=new URL(x.src)}catch(e){return el('small',x.src)}const h=u.hostname.replace(/^www\./,''),p=u.pathname;let m;
+if(h==='open.spotify.com'&&(m=p.match(/(artist|album|track|playlist)\/(\w+)/)))return frame('https://open.spotify.com/embed/'+m[1]+'/'+m[2],m[1]==='track'?'152px':'352px');
+if(h==='deezer.com'&&(m=p.match(/(artist|album|track|playlist)\/(\d+)/)))return frame('https://widget.deezer.com/widget/dark/'+m[1]+'/'+m[2]+(m[1]==='artist'?'/top_tracks':''),'300px');
+if(h==='music.apple.com')return frame('https://embed.music.apple.com'+p+u.search,'450px');
+if(h==='soundcloud.com')return frame('https://w.soundcloud.com/player/?url='+encodeURIComponent(x.src),'300px');
+return el('small',x.src)}
+const drawBase=draw;draw=function(){drawBase();trs.forEach((x,k)=>{const c=$('trs').children[k];c.insertBefore(preview(x),c.children[1])})};
