@@ -1,5 +1,5 @@
 const C=window.SUPABASE,$=i=>document.getElementById(i);let S=null,jobs=[],reqs=[],trs=[],site={},editing=null,fromReq=null;
-const say=m=>{$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3500)};
+const say=m=>{$('msg').textContent=m;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',Math.max(3500,m.length*90))};
 const auth=async(g,b)=>{const r=await fetch(C.url+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Object.assign(Error('E-posta veya şifre yanlış.'),{status:r.status});return r.json()};
 // "Beni hatırla": şifre değil, yalnızca Supabase yenileme anahtarı saklanır
 const RK='hr_admin_rt';
@@ -10,7 +10,7 @@ const renew=()=>renewing||(renewing=auth('refresh_token',{refresh_token:saved()|
 async function call(path,method='GET',body,h={},again=true){const file=body instanceof Blob;
 const r=await fetch(C.url+path,{method,cache:'no-store',headers:{apikey:C.key,Authorization:'Bearer '+S.access_token,...(file?{}:{'Content-Type':'application/json'}),Prefer:'return=representation',...h},body:file?body:body&&JSON.stringify(body)});
 if(r.status===401&&again){await renew();return call(path,method,body,h,false)}
-if(!r.ok)throw Error('İşlem yapılamadı ('+r.status+'). SQL dosyaları çalıştırıldı mı?');const x=await r.text();return x?JSON.parse(x):[]}
+if(!r.ok){const t=await r.text();throw Error(/Bucket not found/i.test(t)?'Sohbet deposu yok: Supabase’de sohbet.sql dosyasını çalıştırın.':/exceeded the maximum|too large/i.test(t)?'Dosya çok büyük.':/row-level security/i.test(t)?'İzin yok: sohbet.sql dosyasını çalıştırın.':'İşlem yapılamadı ('+r.status+'). '+t.slice(0,150))}const x=await r.text();return x?JSON.parse(x):[]}
 const db=(p,m,b,h)=>call('/rest/v1/'+p,m,b,h);
 const need=x=>{if(!x.length)throw Error('Yetki yok: hesabınız admins listesinde değil.')};
 const run=async f=>{try{await f();await load();say('Tamam')}catch(e){say(e.message)}};
