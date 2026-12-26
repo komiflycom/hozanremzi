@@ -4,6 +4,7 @@
 input,textarea,button,.b{font:inherit;color:inherit;border:1px solid #ffffff2a;border-radius:8px;padding:10px;background:#1b1516;text-decoration:none}input,textarea{width:100%}button,.b{cursor:pointer;display:inline-block}
 .p,nav button[aria-pressed=true]{background:#d6ad60;color:#1a1207}label{display:block;margin:10px 0}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:0;background:#100c0d;padding:8px 0}nav button{padding:10px 2px}
 .c{background:#1b1516;border:1px solid #ffffff1c;border-left:3px solid #d6ad60;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.c button,.c .b{margin:6px 6px 0 0;padding:6px 10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}h2{font-size:18px;margin:22px 0 6px}small{color:#bfb3ab}#msg{position:fixed;bottom:10px;left:10px;right:10px;text-align:center;background:#d6ad60;color:#1a1207;border-radius:8px;padding:8px}#msg:empty{display:none}[hidden]{display:none!important}
+iframe,audio,.c img{display:block;width:100%;border:0;border-radius:8px;margin-top:8px}.c .thumb{display:block;position:relative;width:100%;padding:0;border:0;margin:8px 0 0}.thumb img{aspect-ratio:16/9;object-fit:cover;margin:0!important}.thumb span{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:#c4122fe6;color:#fff;display:grid;place-items:center}
 </style></head><body><main>
 <h1>Hozan Remzi Panel</h1>
 <form id="login"><label>E-posta<input id="mail" type="email" autocomplete="username" required></label><label>Şifre<input id="pw" type="password" autocomplete="current-password" required></label><button class="p">Giriş yap</button></form>
@@ -19,4 +20,4 @@ input,textarea,button,.b{font:inherit;color:inherit;border:1px solid #ffffff2a;b
 <h2>Şifre değiştir</h2><input id="np" type="password" minlength="8" autocomplete="new-password" placeholder="En az 8 karakter"> <button id="npb">Değiştir</button>
 <p><button id="out">Çıkış yap</button></p></section>
 </div><div id="msg" role="status"></div></main>
-<script src="../config.js"></script><script src="app.js"></script></body></html>
+<script src="../config.js"></script><script src="app.js?v=2"></script></body></html>
