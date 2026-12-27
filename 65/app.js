@@ -79,9 +79,15 @@ return u.hostname.replace(/^(www|m)\./,'')+u.pathname.replace(/\/+$/,'')+u.searc
 const addTrack=async r=>{const now=await db('tracks?select=kind,src'),k=same(r);
 if(now.some(x=>same(x)===k))throw Error('Bu link zaten listede, tekrar eklenmedi.');
 return need(await db('tracks?on_conflict=src','POST',{...r,pos:trs.length+1},{Prefer:'resolution=ignore-duplicates,return=representation'}))};
-$('mf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,u=f.u.value.trim(),id=vid(u);
-if(!u.startsWith('https://'))return say('Link https:// ile başlamalı.');
-run(async()=>{await addTrack({kind:id?'yt':'link',src:id||u,title:f.t.value||new URL(u).hostname.replace('www.','')});f.reset()})};
+$('mf').onsubmit=ev=>{ev.preventDefault();const f=ev.target,raw=f.u.value.trim();
+// Paylaşım yazısının içinden linki al; https:// yoksa ekle
+let u=(raw.match(/https?:\/\/\S+/i)||[raw])[0].replace(/^http:/i,'https:');
+if(!/^https:/i.test(u)&&/^[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/.test(u))u='https://'+u;
+u=u.replace(/^https:/i,'https:');const id=vid(u);
+let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
+const name=/(^|\.)amazon\./.test(host)?(host.startsWith('music.')?'Amazon Music':'Amazon Prime'):/(^|\.)primevideo\.com$/.test(host)?'Prime Video':host;
+if(!host||!u.startsWith('https://'))return say('Geçerli bir link yapıştırın.');
+run(async()=>{await addTrack({kind:id?'yt':'link',src:id||u,title:f.t.value||name});f.reset()})};
 $('mp3').onchange=ev=>run(async()=>{say('Yükleniyor…');for(const file of ev.target.files){const n=Date.now()+(/m4a$/i.test(file.name)?'.m4a':'.mp3');
 await call('/storage/v1/object/songs/'+n,'POST',file,{'Content-Type':file.type||'audio/mpeg'});await addTrack({kind:'mp3',src:C.url+'/storage/v1/object/public/songs/'+n,title:file.name.replace(/\.\w+$/,'')});trs.length++}ev.target.value=''});
 const F={phone:'Telefon / WhatsApp (Türkiye, 90 ile)',intl:'Yurt dışı WhatsApp (ülke koduyla)',instagram:'Instagram linki',tiktok:'TikTok linki',facebook:'Facebook linki',youtube:'YouTube kanal linki',title:'Google başlığı (60 karaktere kadar)',desc:'Google açıklaması (160 karaktere kadar)',keys:'Anahtar kelimeler',gverify:'Google doğrulama kodu (yalnızca content="..." içi veya tüm etiket)'};
