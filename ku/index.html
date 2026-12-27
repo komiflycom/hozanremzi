@@ -128,6 +128,7 @@ body[data-tab=adm] header{min-height:0}
 @media(prefers-reduced-motion:reduce){body::before,h1,header *{animation:none!important}}
 @media(max-width:600px){header{min-height:72vh;padding-inline:12px}header nav button{padding:11px 16px;font-size:13px}section{padding:36px 16px;border-radius:16px}#radio{padding:18px 10px}}
 </style>
+<style>.cats{justify-content:center;margin:0 0 18px}.cats button[aria-pressed=true]{background:var(--gold);color:#1a1207}</style>
 </head>
 <body data-tab="home">
 <dialog id="pick" aria-label="Ziman / Dil / Language"><h2>Zimanê xwe hilbijêre</h2><p>Dil seçin / Choose your language</p><div class="row"><button class="p" data-pick="1" lang="ku">Kurdî</button><button data-pick="0" lang="tr">Türkçe</button><button data-pick="2" lang="en">English</button></div></dialog>
@@ -345,7 +346,12 @@ if(h==='music.apple.com'&&/\/(album|playlist|song)\//.test(p))return['https://em
 if(h==='soundcloud.com')return['https://w.soundcloud.com/player/?url='+encodeURIComponent(u),300];
 if((h==='youtube.com'||h==='music.youtube.com')&&p==='/playlist'&&/^[\w-]+$/.test(x.searchParams.get('list')||''))return['https://www.youtube-nocookie.com/embed/videoseries?list='+x.searchParams.get('list'),220];
 return null}
-let drawn='',shown=10;
+let drawn='',shown=10,cats=[],cat='';
+const bar=document.createElement('div');bar.className='row cats';$('tracks').before(bar);
+function chips(){bar.textContent='';bar.hidden=!cats.length;['',...cats.map(c=>c.name)].forEach(n=>{const b=document.createElement('button');b.type='button';
+b.textContent=n||['Tümü','Hemû','All'][PAGE];b.setAttribute('aria-pressed',n===cat);
+b.onclick=()=>{cat=n;shown=10;render();chips();if(n&&queue.length){i=0;play()}};bar.append(b)})}
+if(base)fetch(base+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{cats=(x[0]&&x[0].data&&x[0].data.cats)||[];chips();render()}).catch(()=>{});
 function limit(){const l=[...$('tracks').children],m=$('more');l.forEach((b,k)=>b.hidden=k>=shown);
 m.hidden=l.length<=shown;m.dataset.t=shown<30?'more':'showall';m.textContent=t(m.dataset.t)}
 $('more').onclick=()=>{shown=shown<30?shown+10:Infinity;limit()};
@@ -359,12 +365,13 @@ try{const u=new URL(x.src);for(const k of[...u.searchParams.keys()])if(/^(si|fea
 return u.hostname.replace(/^(www|m)\./,'')+u.pathname.replace(/\/+$/,'')+u.search}catch(e){return x.src}};
 function render(){const seen=new Set();all=all.filter(x=>{const k=same(x);return !seen.has(k)&&seen.add(k)});
 const mp=all.filter(x=>x.kind==='mp3'),v=all.filter(x=>x.kind==='yt');
-const cur=queue[i];queue=mp.length?mp:v;i=Math.max(0,queue.findIndex(x=>cur&&x.src===cur.src));
+const group=cats.find(c=>c.name===cat),list=group?all.filter(x=>x.kind!=='link'&&group.ids.includes(x.id)):null;
+const cur=queue[i];queue=list||(mp.length?mp:v);i=Math.max(0,queue.findIndex(x=>cur&&x.src===cur.src));
 const g=$('tracks');g.textContent='';
-all.filter(x=>x.kind!=='link').forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.src=x.src;
+(list||all.filter(x=>x.kind!=='link')).forEach(x=>{const b=document.createElement('button');b.type='button';b.dataset.src=x.src;
 if(x.kind==='yt'){const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='https://i.ytimg.com/vi/'+x.src+'/mqdefault.jpg';b.append(im)}
 b.append((x.kind==='mp3'?'♫ ':'')+x.title);
-b.onclick=()=>{queue=x.kind==='mp3'?mp:v;i=queue.indexOf(x);play();box.scrollIntoView()};g.append(b)});
+b.onclick=()=>{queue=list||(x.kind==='mp3'?mp:v);i=queue.indexOf(x);play();box.scrollIntoView()};g.append(b)});
 limit();platforms();show();if(v.length&&!mp.length)pre()}
 $('player').onclick=()=>{if(!yt&&!on)play()};
 const rows=async()=>{const r=await fetch(base+'/rest/v1/tracks?select=id,kind,src,title,pos&order=pos,id',{headers:{apikey:C.key}});if(!r.ok)throw 0;return r.json()};
