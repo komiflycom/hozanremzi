@@ -90,13 +90,17 @@ body:is([data-tab=book],[data-tab=art]) #radio.on.yt #player{display:block;posit
 #radio.yt:not(.live) #player::after{content:"";position:absolute;left:50%;top:50%;width:56px;height:64px;margin:-32px -24px;background:#d6ab5e;clip-path:polygon(15% 0,100% 50%,15% 100%)}
 .tracks [hidden],#more[hidden]{display:none!important}
 </style>
+<style>
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+</style>
 </head>
 <body data-tab="home">
 <dialog id="pick" aria-label="Ziman / Dil / Language"><h2>Zimanê xwe hilbijêre</h2><p>Dil seçin / Choose your language</p><div class="row"><button class="p" data-pick="1" lang="ku">Kurdî</button><button data-pick="0" lang="tr">Türkçe</button><button data-pick="2" lang="en">English</button></div></dialog>
 <header>
 <div class="row" id="langs"><button data-l="1">Kurdî</button><button data-l="0">Türkçe</button><button data-l="2">English</button></div>
 <h1>Hozan Remzi</h1>
-<div data-t="sub">Hunermend ji bo dawet û şevên hineya we</div>
+<div data-t="sub">HUNERMEND</div>
 <nav class="row"><button data-tab="home" data-t="radio" aria-pressed="true">Radyo û vîdyo</button><button data-tab="book" data-t="tabb" aria-pressed="false">Organîzasyonên Dawet û Konseran</button><button data-tab="art" data-t="taba" aria-pressed="false">Hunermend û muzîk</button></nav>
 <div class="row" id="socials"></div>
 </header>
@@ -145,7 +149,7 @@ Di zaroktiyê de ji kasetên Şivan Perwer bandor girt, lê xwe ji teqlîdê dû
 <footer><ul class="tags"><li>Hozan Remzi</li><li>dawet</li><li>govend</li><li>stranên Kurdî</li><li>govenda Kurdî</li><li>stranên dawetê</li><li>hunermendê dawetan</li><li>delîlo</li><li>giranî</li><li>şemamê</li></ul><span data-t="copy">© 2026 Hozan Remzi. Hemû maf parastî ne.</span><br><a class="tel" href="tel:+905323328778">0532 332 87 78</a></footer>
 <script>
 const T={
-sub:["Düğün ve kına geceleriniz için sanatçı","Hunermend ji bo dawet û şevên hineya we","The artist for your weddings and henna nights"],
+sub:["SANATÇI","HUNERMEND","ARTIST"],
 abt:["Hayatı","Jiyana wî","Biography"],
 bio:["Hozan Remzi 1970 yılında Van’ın Başkale ilçesine bağlı Öncüler (Atez) köyünde, 14 kardeşli bir ailede doğdu. İlkokulu köyünde, ortaokulu Başkale Yatılı Bölge Okulu’nda okudu; uzun yıllar çobanlık yaptı. Müziğe olan ilgisi ortaokulda, tandır evinde söylediği şarkılarla başladı. Sesi duyuldukça düğünlere ve özel günlere çağrıldı.\n\n15 yaşında İstanbul’a gitti. Sultanahmet Parkı’nda sabahladığı zor günlerin ardından bir otelde işe girdi; temizlik ve resepsiyon işlerinde çalışırken turistlerle konuşarak İngilizce öğrendi. 4-5 yıl sonra Van’a dönüp evlendi. Ailesiyle bir süre yeniden İstanbul’da yaşadıktan sonra memleketine ve köy hayatına bağlılığı onu kalıcı olarak Van’a getirdi.\n\nKürtçe şarkının yasak olduğu yıllarda düğünlerde söylemeyi sürdürdü ve bu yüzden sık sık kelepçelendi. 1995’te, içinde Şemmamê ve Wî Wî Şemmo’nun da bulunduğu ilk albümünü çıkardı.\n\nSözü ve müziği kendisine ait 100’ü aşkın eseri vardır. Agirê Jiyan “Hey Peda”, Koma Xelikan “Hejine”, Beşir Kaya “Ax Lê Dinê” eserlerini seslendirdi. İbrahim Tatlıses’in de okuduğu Şemmamê’nin sözü ve müziğinin kendisine ait olduğunu belirtir.\n\nÇocukken Şivan Perwer kasetlerinden etkilendi, ancak taklitten uzak durup kendi sesi ve tarzıyla anılmayı seçti. Dengbêjlik geleneğinin yaşatılmasını ve halklar arasında barışı ve kardeşliği önemser. Sanatçıyı halkın var ettiğine inanır ve çağrıldığı her düğüne gitmeye çalışır.", "Hozan Remzi di sala 1970an de li gundê Atez (Öncüler) ê Elbakê ya Wanê, di malbateke bi 14 xwişk û birayan de ji dayik bû. Dibistana seretayî li gundê xwe, ya navîn li Elbakê xwend û gelek salan şivantî kir. Eleqeya wî ya muzîkê di dibistana navîn de, bi stranên ku li mala tendûrê digotin dest pê kir. Gava dengê wî hat nasîn, ew vexwendî dawet û rojên taybet bû.\n\nDi 15 saliya xwe de çû Stenbolê. Piştî rojên dijwar, ku li parka Sultanahmetê radiza, li otêlekê dest bi kar kir û bi axaftina bi tûrîstan re hînî Îngilîzî bû. Piştî 4-5 salan vegeriya Wanê û zewicî. Demeke din bi malbata xwe li Stenbolê ma, lê hezkirina welat û jiyana gund ew bi temamî anî Wanê.\n\nDi salên qedexeya Kurdî de li dawetan stran got û ji ber vê gelek caran hat kelepçekirin. Di 1995an de albûma xwe ya yekem derxist, ku Şemmamê û Wî Wî Şemmo jî tê de ne.\n\nZêdetirî 100 berhemên wî hene ku gotin û muzîka wan yên wî ne. Agirê Jiyan “Hey Peda”, Koma Xelikan “Hejine” û Beşir Kaya “Ax Lê Dinê” gotine. Dibêje ku gotin û muzîka Şemmamê, ku Îbrahîm Tatlises jî gotiye, yên wî ne.\n\nDi zaroktiyê de ji kasetên Şivan Perwer bandor girt, lê xwe ji teqlîdê dûr xist û xwest bi deng û şêweyê xwe bê nasîn. Girîngiyê dide parastina dengbêjiyê, aştî û biratiya gelan. Bawer dike ku hunermend bi gel heye û hewl dide biçe her dawetê.", "Hozan Remzi was born in 1970 in the village of Öncüler (Atez), Başkale, Van, into a family of 14 children. He attended primary school in his village and boarding school in Başkale, and worked for many years as a shepherd. His interest in music began in his school years, singing in the tandoor house. As his voice became known, he was invited to weddings and special occasions.\n\nAt 15 he went to Istanbul. After hard times, including nights spent in Sultanahmet Park, he found work at a hotel and learned English by talking with tourists. Four or five years later he returned to Van and married. He lived in Istanbul again with his family for a while, but his love of home and village life brought him back to Van for good.\n\nIn the years when Kurdish songs were banned, he kept singing at weddings and was often handcuffed for it. In 1995 he released his first album, including Şemmamê and Wî Wî Şemmo.\n\nHe has written the words and music of more than 100 works. Agirê Jiyan recorded “Hey Peda”, Koma Xelikan “Hejine” and Beşir Kaya “Ax Lê Dinê”. He states that the words and music of Şemmamê, also sung by İbrahim Tatlıses, are his own.\n\nAs a child he was inspired by Şivan Perwer’s cassettes, but he rejected imitation and chose to be known for his own voice and style. He values keeping the dengbêj tradition alive, as well as peace and brotherhood between peoples. He believes an artist exists because of the people, and tries to attend every wedding he is invited to."],
 music:["Müziklerini dinle","Li stranan guhdarî bike","Listen to the music"],
@@ -337,6 +341,11 @@ document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',(
 addEventListener('hashchange',()=>{if(document.body.dataset.tab==='adm')stop()});
 label();load().then(()=>{if(!$('pick').open)auto()});
 })();
+</script>
+<script>
+(()=>{if(!('IntersectionObserver'in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const o=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}}),{rootMargin:'0px 0px -60px 0px'});
+document.querySelectorAll('main>section').forEach(s=>{s.classList.add('rv');o.observe(s)})})();
 </script>
 </body>
 </html>
