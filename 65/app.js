@@ -95,8 +95,8 @@ await call('/storage/v1/object/songs/'+n,'POST',file,{'Content-Type':file.type||
 const isLocked=x=>(site.locked||[]).includes(x.id);
 async function lockTitle(id,on){const d=((await db('site?select=data&id=eq.1'))[0]||{}).data||{},l=new Set(d.locked||[]);on?l.add(id):l.delete(id);d.locked=[...l];
 need(await db('site?on_conflict=id','POST',{id:1,data:d},{Prefer:'resolution=merge-duplicates,return=representation'}));site=d}
-const F={phone:'Telefon / WhatsApp (Türkiye, 90 ile)',intl:'Yurt dışı WhatsApp (ülke koduyla)',instagram:'Instagram linki',tiktok:'TikTok linki',facebook:'Facebook linki',youtube:'YouTube kanal linki',title:'Google başlığı (60 karaktere kadar)',desc:'Google açıklaması (160 karaktere kadar)',keys:'Anahtar kelimeler',gverify:'Google doğrulama kodu (yalnızca content="..." içi veya tüm etiket)'};
-for(const[k,l]of Object.entries(F)){const lb=el('label',l);lb.append(el(k==='desc'?'textarea':'input','',{id:'s_'+k}));$('sfields').append(lb)}
+const F={email:'E-posta adresi (sitede görünür)',phone:'Telefon / WhatsApp (Türkiye, 90 ile)',intl:'Yurt dışı WhatsApp (ülke koduyla)',instagram:'Instagram linki',tiktok:'TikTok linki',facebook:'Facebook linki',youtube:'YouTube kanal linki',title:'Google başlığı (60 karaktere kadar)',desc:'Google açıklaması (160 karaktere kadar)',keys:'Anahtar kelimeler',gverify:'Google doğrulama kodu (yalnızca content="..." içi veya tüm etiket)'};
+for(const[k,l]of Object.entries(F)){const lb=el('label',l);lb.append(el(k==='desc'?'textarea':'input','',{id:'s_'+k}));if(k==='email'){lb.lastChild.type='email';lb.lastChild.autocomplete='email';$('sfields').append(el('h2','Profilim'),lb,el('h2','Site bilgileri'))}else $('sfields').append(lb)}
 $('sf').onsubmit=ev=>{ev.preventDefault();const s={};for(const k in F){let v=$('s_'+k).value.trim();
 if(k==='phone'||k==='intl'){v=v.replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'90');if(v.length===10&&v[0]==='5')v='90'+v}
 else if(k==='gverify')v=(v.match(/content=["']([^"']+)/)||[0,v])[1];
@@ -106,7 +106,11 @@ if(site.locked)s.locked=site.locked;if(site.cats)s.cats=site.cats;
 run(async()=>{need(await db('site?on_conflict=id','POST',{id:1,data:s},{Prefer:'resolution=merge-duplicates,return=representation'}));site=s})};
 $('dl').onclick=async()=>{const d=new DOMParser().parseFromString(await(await fetch('../index.html',{cache:'no-store'})).text(),'text/html');
 const meta=(a,n,v)=>{if(!v)return;let m=d.querySelector(`meta[${a}="${n}"]`);if(!m){m=d.createElement('meta');m.setAttribute(a,n);d.head.append(m)}m.content=v};
-if(site.title)d.title=site.title;meta('property','og:title',site.title);meta('name','description',site.desc);meta('property','og:description',site.desc);meta('name','keywords',site.keys);meta('name','google-site-verification',site.gverify);
+if(site.title)d.title=site.title;
+let ma=d.getElementById('smail');if(ma){ma.previousSibling.remove();ma.remove()}
+const ld=d.querySelector('script[type="application/ld+json"]'),info=JSON.parse(ld.textContent);delete info.email;
+if(site.email){info.email=site.email;ma=d.createElement('a');ma.id='smail';ma.href='mailto:'+site.email;ma.textContent=site.email;d.querySelector('footer').append(d.createElement('br'),ma)}
+ld.textContent=JSON.stringify(info).replace(/</g,'\\u003c');meta('property','og:title',site.title);meta('name','description',site.desc);meta('property','og:description',site.desc);meta('name','keywords',site.keys);meta('name','google-site-verification',site.gverify);
 save(new Blob(['<!doctype html>\n'+d.documentElement.outerHTML],{type:'text/html'}),'index.html')};
 $('npb').onclick=async()=>{if($('np').value.length<8)return say('En az 8 karakter.');try{await call('/auth/v1/user','PUT',{password:$('np').value});$('np').value='';say('Şifre değişti')}catch(e){say(e.message)}};
 async function enter(){

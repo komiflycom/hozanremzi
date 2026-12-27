@@ -306,7 +306,8 @@ function showPhone(n){PHONE=n;const v=n.startsWith('90')?'0'+n.slice(2):'+'+n;do
 const SOC={instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',youtube:'YouTube'};
 function showSite(s){const num=v=>/^\d{10,15}$/.test(v||'')?v:'',p=num(s.phone)||'905323328778',w=num(s.intl)||'33753441762';
 showPhone(p);$('waw').href='https://wa.me/'+w;$('waw').textContent='WhatsApp '+(w==='33753441762'?'+33 753 44 17 62':'+'+w);$('waw2').href='https://wa.me/'+p;$('waw2').textContent='WhatsApp '+(p==='905323328778'?'+90 532 332 87 78':'+'+p);
-const g=$('socials');g.textContent='';for(const k in SOC){if(!/^https:\/\//.test(s[k]||''))continue;const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=s[k];a.textContent=SOC[k];g.append(a)}}
+const g=$('socials');g.textContent='';for(const k in SOC){if(!/^https:\/\//.test(s[k]||''))continue;const a=document.createElement('a');a.className='b';a.target='_blank';a.rel='noopener noreferrer';a.href=s[k];a.textContent=SOC[k];g.append(a)}
+let m=document.getElementById('smail');if(s.email){if(!m){m=document.createElement('a');m.id='smail';document.querySelector('footer').append(document.createElement('br'),m)}m.href='mailto:'+s.email;m.textContent=s.email}else if(m){m.previousSibling.remove();m.remove()}}
 (()=>{const C=window.SUPABASE||{};if(!C.url)return;fetch(C.url+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{const s=x[0]&&x[0].data;if(!s)return;showSite(s);if(s.title&&!PAGE)document.title=s.title;
 for(const[n,v]of[['description',s.desc],['keywords',s.keys],['google-site-verification',s.gverify]]){if(!v||(PAGE&&n!=='google-site-verification'))continue;let m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement('meta');m.name=n;document.head.append(m)}m.content=v}}).catch(()=>{})})();
 </script>
