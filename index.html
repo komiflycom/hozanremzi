@@ -351,8 +351,8 @@ if((h==='youtube.com'||h==='music.youtube.com')&&p==='/playlist'&&/^[\w-]+$/.tes
 return null}
 let drawn='',shown=10,cats=[],cat='';
 const bar=document.createElement('div');bar.className='row cats';$('tracks').before(bar);
-function chips(){bar.textContent='';bar.hidden=!cats.length;['',...cats.map(c=>c.name)].forEach(n=>{const b=document.createElement('button');b.type='button';
-b.textContent=n||['Tümü','Hemû','All'][PAGE];b.setAttribute('aria-pressed',n===cat);
+function chips(){bar.textContent='';bar.hidden=!cats.length;[{name:''},...cats].forEach(c=>{const n=c.name;const b=document.createElement('button');b.type='button';
+b.textContent=n?[n,c.ku,c.en][PAGE]||n:['Tümü','Hemû','All'][PAGE];b.setAttribute('aria-pressed',n===cat);
 b.onclick=()=>{cat=n;shown=10;render();chips();if(n&&queue.length){i=0;play()}};bar.append(b)})}
 if(base)fetch(base+'/rest/v1/site?select=data&id=eq.1',{headers:{apikey:C.key},cache:'no-store'}).then(r=>r.json()).then(x=>{cats=(x[0]&&x[0].data&&x[0].data.cats)||[];chips();render()}).catch(()=>{});
 function limit(){const l=[...$('tracks').children],m=$('more');l.forEach((b,k)=>b.hidden=k>=shown);

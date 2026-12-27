@@ -125,6 +125,9 @@ if(h==='music.apple.com')return frame('https://embed.music.apple.com'+p+u.search
 if(h==='soundcloud.com')return frame('https://w.soundcloud.com/player/?url='+encodeURIComponent(x.src),'300px');
 return el('small',x.src)}
 const drawBase=draw;draw=function(){drawBase();trs.forEach((x,k)=>{const c=$('trs').children[k];c.insertBefore(preview(x),c.children[1])})};
+// Otomatik çeviri (MyMemory, ücretsiz). Çevrilemezse boş döner, sitede Türkçe ad görünür
+async function auto(text,lang){try{const r=await(await fetch('https://api.mymemory.translated.net/get?langpair=tr|'+lang+'&q='+encodeURIComponent(text))).json(),v=r.responseData.translatedText;
+return +r.responseStatus===200&&!/MYMEMORY WARNING/i.test(v)?v.trim():''}catch(e){return ''}}
 // Kategoriler: site ayarlarında {name, ids} olarak saklanır
 const sel=new Set();let target='',find='';
 async function saveCats(change){const d=((await db('site?select=data&id=eq.1'))[0]||{}).data||{};d.cats=change(d.cats||[]);
@@ -132,9 +135,10 @@ need(await db('site?on_conflict=id','POST',{id:1,data:d},{Prefer:'resolution=mer
 const catBox=el('div','',{className:'c'});$('trs').before(catBox);
 const catDraw=draw;draw=function(){catDraw();const cats=site.cats||[];if(!cats.some(c=>c.name===target))target=cats[0]?cats[0].name:'';
 catBox.textContent='';const name=el('input','',{placeholder:'Kategori adı (ör. 3 Ayak, Xerzanî)'});
-catBox.append(el('h2','Kategoriler'),name,btn('Kategori aç',()=>{const n=name.value.trim();if(!n)return say('Kategori adı yazın.');
-if(cats.some(c=>c.name.toLowerCase()===n.toLowerCase()))return say('Bu kategori zaten var.');target=n;run(()=>saveCats(l=>[...l,{name:n,ids:[]}]))}));
-const list=el('select');for(const c of cats)list.append(el('option',c.name+' ('+c.ids.filter(id=>trs.some(x=>x.id===id)).length+')',{value:c.name}));list.value=target;list.onchange=()=>target=list.value;
+const ku=el('input','',{placeholder:'Kürtçe adı (boşsa otomatik)'}),en=el('input','',{placeholder:'İngilizce adı (boşsa otomatik)'});
+catBox.append(el('h2','Kategoriler'),name,ku,en,btn('Kategori aç',()=>{const n=name.value.trim();if(!n)return say('Kategori adı yazın.');
+if(cats.some(c=>c.name.toLowerCase()===n.toLowerCase()))return say('Bu kategori zaten var.');target=n;run(async()=>{const k=ku.value.trim()||await auto(n,'ku'),e=en.value.trim()||await auto(n,'en');await saveCats(l=>[...l,{name:n,ku:k,en:e,ids:[]}])})}));
+const list=el('select');for(const c of cats)list.append(el('option',c.name+(c.ku||c.en?' / '+(c.ku||'-')+' / '+(c.en||'-'):'')+' ('+c.ids.filter(id=>trs.some(x=>x.id===id)).length+')',{value:c.name}));list.value=target;list.onchange=()=>target=list.value;
 const q=el('input','',{placeholder:'Başlıkta ara (ör. xerzani)',value:find}),count=el('small');
 const cards=[...$('trs').children],norm=v=>v.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
 const tally=()=>count.textContent=' '+sel.size+' seçili';
@@ -143,10 +147,11 @@ trs.forEach((x,k)=>{if(x.kind==='link')return;const l=el('label'),c=el('input','
 c.onchange=()=>{c.checked?sel.add(x.id):sel.delete(x.id);tally()};l.append(c,' Seç');
 const inCats=cats.filter(g=>g.ids.includes(x.id)).map(g=>g.name).join(', ');if(inCats)l.append(' · Kategori: '+inCats);cards[k].prepend(l)});
 const apply=add=>{if(!target)return say('Önce kategori açın.');if(!sel.size)return say('Önce video seçin.');const ids=[...sel],t=target;
-run(async()=>{await saveCats(l=>l.map(c=>c.name!==t?c:{name:t,ids:add?[...new Set([...c.ids,...ids])]:c.ids.filter(i=>!sel.has(i))}));sel.clear()})};
+run(async()=>{await saveCats(l=>l.map(c=>c.name!==t?c:{...c,ids:add?[...new Set([...c.ids,...ids])]:c.ids.filter(i=>!sel.has(i))}));sel.clear()})};
 const all=btn('Görünenlerin tümünü seç',()=>{trs.forEach((x,k)=>{if(x.kind!=='link'&&!cards[k].hidden){sel.add(x.id);cards[k].querySelector('input[type=checkbox]').checked=true}});tally()});
 const none=btn('Seçimi temizle',()=>{sel.clear();cards.forEach(c=>{const i=c.querySelector('input[type=checkbox]');if(i)i.checked=false});tally()});
 const del=btn('Kategoriyi sil',()=>{if(!target)return;if(del.dataset.armed!==target){del.dataset.armed=target;del.textContent='"'+target+'" silinsin mi? Onayla';return}const t=target;run(()=>saveCats(l=>l.filter(c=>c.name!==t)))});
+catBox.append(btn('Seçili kategoriyi çevir ve kaydet',()=>{if(!target)return say('Önce kategori açın.');const k=ku.value.trim(),e=en.value.trim(),t=target;run(async()=>{const a=k||await auto(t,'ku'),b=e||await auto(t,'en');await saveCats(l=>l.map(c=>c.name!==t?c:{...c,ku:a||c.ku,en:b||c.en}))})}));
 catBox.append(list,q,all,none,btn('Seçilenleri ekle',()=>apply(true)),btn('Seçilenleri çıkar',()=>apply(false)),del,count);tally();filter()};
 // Sayfa açılınca kayıtlı oturum varsa şifre sormadan gir
 if(saved()){$('login').hidden=true;say('Giriş yapılıyor…');
