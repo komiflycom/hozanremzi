@@ -391,5 +391,11 @@ label();load().then(()=>{if(!$('pick').open)auto()});
 const o=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}}),{rootMargin:'0px 0px -60px 0px'});
 document.querySelectorAll('main>section').forEach(s=>{s.classList.add('rv');o.observe(s)})})();
 </script>
+<script>
+// Sağ tık ve geliştirici kısayollarını engeller (yalnızca caydırıcıdır)
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;
+if(k==='F12'||(m&&(e.shiftKey||e.altKey)&&['KeyI','KeyJ','KeyC'].includes(k))||(m&&['KeyU','KeyS'].includes(k)))e.preventDefault()},true);
+</script>
 </body>
 </html>
