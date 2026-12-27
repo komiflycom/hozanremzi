@@ -68,8 +68,9 @@ jobs.forEach(j=>{const active=j.e>=today();if(active)rest+=j.fee-j.dep;
 card('jobs',(active?'🟢 Aktif':'✔ Geçti')+'\n'+info(j)+'\nÜcret: '+tl(j.fee)+' · Kapora: '+tl(j.dep)+(active?'\n🔔 '+opt(j).d+' gün önce, saat '+opt(j).t:''),...(active?[pick(j),btn('🍏 iPhone hatırlat',()=>iphone(j)),btn('🤖 Android hatırlat',()=>android(j))]:[]),btn('Düzenle',()=>{fill(j);editing=j.id;$('jh').textContent='Düğünü düzenle';scrollTo(0,0)}),del(async()=>need(await db('jobs?id=eq.'+j.id,'DELETE'))))});
 $('sum').textContent='Aktif düğünlerden alınacak: '+tl(rest);
 $('trs').textContent='';trs.forEach((x,k)=>{const href=x.kind==='yt'?'https://www.youtube.com/watch?v='+x.src:x.src;
-card('trs',(k+1)+'. '+x.title,el('a','Aç',{className:'b',href,target:'_blank',rel:'noopener'}),btn('En başa al',()=>top1(k)),btn('Bir üste al',()=>move(k,-1)),btn('Bir alta al',()=>move(k,1)),
-btn('Başlık',()=>{const i=el('input','',{value:x.title}),c=$('trs').children[k];c.append(i,btn('Kaydet',()=>run(async()=>need(await db('tracks?id=eq.'+x.id,'PATCH',{title:i.value})))))}),
+card('trs',(k+1)+'. '+(isLocked(x)?'🔒 ':'')+x.title,el('a','Aç',{className:'b',href,target:'_blank',rel:'noopener'}),btn('En başa al',()=>top1(k)),btn('Bir üste al',()=>move(k,-1)),btn('Bir alta al',()=>move(k,1)),
+btn(isLocked(x)?'Kilidi aç':'Başlığı kilitle',()=>run(()=>lockTitle(x.id,!isLocked(x)))),
+btn('Başlık',()=>{const i=el('input','',{value:x.title}),c=$('trs').children[k];c.append(i,btn('Kaydet',()=>run(async()=>{need(await db('tracks?id=eq.'+x.id,'PATCH',{title:i.value}));await lockTitle(x.id,true)})))}),
 del(async()=>need(await db('tracks?id=eq.'+x.id,'DELETE'))))})}
 async function load(){[reqs,jobs,trs]=await Promise.all([db('requests?select=*&order=created_at.desc'),db('jobs?select=id,s,e,n,tel,fee,dep&order=s'),db('tracks?select=*&order=pos,id')]);draw()}
 const vid=u=>(u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/i)||[])[1];
@@ -87,9 +88,13 @@ u=u.replace(/^https:/i,'https:');const id=vid(u);
 let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
 const name=/(^|\.)amazon\./.test(host)?(host.startsWith('music.')?'Amazon Music':'Amazon Prime'):/(^|\.)primevideo\.com$/.test(host)?'Prime Video':host;
 if(!host||!u.startsWith('https://'))return say('Geçerli bir link yapıştırın.');
-run(async()=>{await addTrack({kind:id?'yt':'link',src:id||u,title:f.t.value||name});f.reset()})};
+run(async()=>{await addTrack({kind:id?'yt':'link',src:id||u,title:f.t.value||name});if(f.t.value){const r=await db('tracks?select=id&src=eq.'+encodeURIComponent(id||u));if(r[0])await lockTitle(r[0].id,true)}f.reset()})};
 $('mp3').onchange=ev=>run(async()=>{say('Yükleniyor…');for(const file of ev.target.files){const n=Date.now()+(/m4a$/i.test(file.name)?'.m4a':'.mp3');
 await call('/storage/v1/object/songs/'+n,'POST',file,{'Content-Type':file.type||'audio/mpeg'});await addTrack({kind:'mp3',src:C.url+'/storage/v1/object/public/songs/'+n,title:file.name.replace(/\.\w+$/,'')});trs.length++}ev.target.value=''});
+// Elle yazılan başlıklar kilitlenir; toplu güncelleme bunlara dokunmaz
+const isLocked=x=>(site.locked||[]).includes(x.id);
+async function lockTitle(id,on){const d=((await db('site?select=data&id=eq.1'))[0]||{}).data||{},l=new Set(d.locked||[]);on?l.add(id):l.delete(id);d.locked=[...l];
+need(await db('site?on_conflict=id','POST',{id:1,data:d},{Prefer:'resolution=merge-duplicates,return=representation'}));site=d}
 const F={phone:'Telefon / WhatsApp (Türkiye, 90 ile)',intl:'Yurt dışı WhatsApp (ülke koduyla)',instagram:'Instagram linki',tiktok:'TikTok linki',facebook:'Facebook linki',youtube:'YouTube kanal linki',title:'Google başlığı (60 karaktere kadar)',desc:'Google açıklaması (160 karaktere kadar)',keys:'Anahtar kelimeler',gverify:'Google doğrulama kodu (yalnızca content="..." içi veya tüm etiket)'};
 for(const[k,l]of Object.entries(F)){const lb=el('label',l);lb.append(el(k==='desc'?'textarea':'input','',{id:'s_'+k}));$('sfields').append(lb)}
 $('sf').onsubmit=ev=>{ev.preventDefault();const s={};for(const k in F){let v=$('s_'+k).value.trim();
@@ -97,6 +102,7 @@ if(k==='phone'||k==='intl'){v=v.replace(/\D/g,'').replace(/^00/,'').replace(/^0/
 else if(k==='gverify')v=(v.match(/content=["']([^"']+)/)||[0,v])[1];
 else if(v&&['instagram','tiktok','facebook','youtube'].includes(k))v='https://'+v.replace(/^https?:\/\//i,'');
 if(v)s[k]=v}
+if(site.locked)s.locked=site.locked;
 run(async()=>{need(await db('site?on_conflict=id','POST',{id:1,data:s},{Prefer:'resolution=merge-duplicates,return=representation'}));site=s})};
 $('dl').onclick=async()=>{const d=new DOMParser().parseFromString(await(await fetch('../index.html',{cache:'no-store'})).text(),'text/html');
 const meta=(a,n,v)=>{if(!v)return;let m=d.querySelector(`meta[${a}="${n}"]`);if(!m){m=d.createElement('meta');m.setAttribute(a,n);d.head.append(m)}m.content=v};
@@ -180,6 +186,7 @@ $('jf').addEventListener('reset',()=>setTimeout(showCash));
 const fillBase=fill;fill=function(x){fillBase(x);showCash()};
 
 {const box=el('div'),name=el('input','',{placeholder:'Yeni başlık (tüm liste için)'}),num=el('input','',{type:'checkbox'}),lab=el('label'),b=btn('Tüm başlıkları güncelle',()=>{const t=name.value.trim();if(!t)return say('Başlık yazın.');
-if(!b.armed){b.armed=1;b.textContent=trs.length+' başlık değişecek. Onayla';return}b.armed=0;b.textContent='Tüm başlıkları güncelle';
-run(async()=>{await saving;await Promise.all(trs.map((x,k)=>db('tracks?id=eq.'+x.id,'PATCH',{title:num.checked?t+' '+(k+1):t}).then(need)))})});
+const n=trs.filter(x=>!isLocked(x)).length;if(!n)return say('Tüm başlıklar kilitli.');
+if(!b.armed){b.armed=1;b.textContent=n+' başlık değişecek, '+(trs.length-n)+' kilitli korunacak. Onayla';return}b.armed=0;b.textContent='Tüm başlıkları güncelle';
+run(async()=>{await saving;await Promise.all(trs.map((x,k)=>isLocked(x)?0:db('tracks?id=eq.'+x.id,'PATCH',{title:num.checked?t+' '+(k+1):t}).then(need)))})});
 const reset=()=>{b.armed=0;b.textContent='Tüm başlıkları güncelle'};name.oninput=num.onchange=reset;num.style.width='auto';lab.append(num,' Numara ekle (1, 2, 3…)');box.append(name,lab,b);$('trs').before(box)}
